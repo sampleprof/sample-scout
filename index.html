@@ -186,7 +186,14 @@ dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
       </div>
       <div class="list" id="digList"></div>
     </div>
-    <div id="vCrate" hidden><div class="list" id="crateList"></div></div>
+    <div id="vCrate" hidden>
+      <div class="filters" id="crateFilters">
+        <button data-cf="alle" aria-pressed="true" type="button">Alle</button>
+        <button data-cf="drumless" aria-pressed="false" type="button">Drumless</button>
+        <button data-cf="triphop" aria-pressed="false" type="button">Trip-Hop</button>
+      </div>
+      <div class="list" id="crateList"></div>
+    </div>
     <div id="vSeeds" hidden>
       <form class="box" id="seedForm">
         <label>YouTube-Link<input id="fLink" type="url" required placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"></label>
@@ -219,7 +226,7 @@ dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now = () => new Date().toISOString();
-const TAGS = ['Drumless-Kandidat','Ruhige Stelle','Melodie','Akkorde','Vibe','Textur/Sound','Drums','Vocals','Bassline','zu bekannt','zu clean','zu busy','zu funkig','Tempo passt nicht'];
+const TAGS = ['Drumless-Kandidat','Trip-Hop-Kandidat','Ruhige Stelle','Melodie','Akkorde','Vibe','Textur/Sound','Drums','Vocals','Bassline','zu bekannt','zu clean','zu busy','zu funkig','Tempo passt nicht'];
 const KIND = {treffer:'Volltreffer', ueberraschung:'Überraschung'};
 const CLR = {niedrig:'Clearance entspannt', mittel:'Clearance mittel', hoch:'Clearance heikel'};
 const LS = {cfg:'scout-cfg', cache:'scout-cache'};
@@ -227,7 +234,8 @@ const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return n
 
 let cfg = ls.get(LS.cfg) || {};
 let digs = [], sources = [], state = {v:1, items:{}, seeds:{}, sourceVotes:{}};
-let filter = 'neu', srcFilter = 'alle', cur = null;
+let filter = 'neu', srcFilter = 'alle', crateFilter = 'alle', cur = null;
+const FOLDERS = {drumless: 'Drumless-Kandidat', triphop: 'Trip-Hop-Kandidat'};
 
 /* ---------- GitHub ---------- */
 const api = p => `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${p}`;
@@ -340,8 +348,9 @@ function render() {
   $('sCrate').textContent = digs.filter(d => item(d.id).crate).length;
   const v = visible();
   $('digList').innerHTML = v.length ? v.map(row).join('') : `<div class="empty"><b>${digs.length ? 'Alles durchgehört' : 'Noch keine Vorschläge'}</b>${digs.length ? 'Schreib Claude „neuer Dig“, dann kommt die nächste Runde.' : 'Sobald Claude die erste Runde abgelegt hat, erscheint sie hier. Tipp: „Neu laden“.'}</div>`;
-  const c = sorted().filter(d => item(d.id).crate);
-  $('crateList').innerHTML = c.length ? c.map(row).join('') : `<div class="empty"><b>Die Crate ist leer</b>Leg Funde mit „In die Crate“ hier ab.</div>`;
+  const inFolder = d => crateFilter === 'alle' || (item(d.id).tags || []).includes(FOLDERS[crateFilter]);
+  const c = sorted().filter(d => (item(d.id).crate || (item(d.id).tags || []).some(t => Object.values(FOLDERS).includes(t))) && inFolder(d));
+  $('crateList').innerHTML = c.length ? c.map(row).join('') : `<div class="empty"><b>Die Crate ist leer</b>Leg Funde mit „In die Crate“ hier ab. Mit den Gründen „Drumless-Kandidat“ oder „Trip-Hop-Kandidat“ landen sie automatisch im passenden Ordner.</div>`;
   const seeds = Object.entries(state.seeds).filter(([, s]) => !s.deleted).sort((a, b) => (b[1].addedAt || '').localeCompare(a[1].addedAt || ''));
   $('seedList').innerHTML = seeds.length ? seeds.map(([id, s]) => `<div class="seed" data-seed="${esc(id)}"><div><b>${esc(s.title || 'Seed')}</b><div class="mute">${esc(s.note || '')}</div></div>
       <div class="row">${safeUrl(s.link) ? `<a class="open" href="${esc(s.link)}" target="_blank" rel="noopener">Öffnen</a>` : ''}<button type="button" data-del="${esc(id)}">Entfernen</button></div></div>`).join('')
@@ -405,7 +414,7 @@ function renderStage() {
   if (document.activeElement !== $('note')) $('note').value = it.note || '';
 }
 function step(dir) {
-  const v = location.hash === '#crate' ? sorted().filter(d => item(d.id).crate) : visible();
+  const v = location.hash === '#crate' ? [...document.querySelectorAll('#crateList .item')].map(e => digs.find(d => d.id === e.dataset.id)).filter(Boolean) : visible();
   if (!v.length) return;
   let i = v.findIndex(d => d.id === cur); i = i < 0 ? 0 : (i + dir + v.length) % v.length;
   select(v[i].id); document.querySelector(`.item[data-id="${CSS.escape(v[i].id)}"]`)?.scrollIntoView({block: 'nearest'});
@@ -416,6 +425,7 @@ function rate(r) { if (!cur) return; const it = item(cur); setItem(cur, {rating:
 document.addEventListener('click', e => {
   const it = e.target.closest('.item'); if (it) { select(it.dataset.id); return; }
   const f = e.target.closest('#filters button'); if (f) { filter = f.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === f)); render(); return; }
+  const cf = e.target.closest('[data-cf]'); if (cf) { crateFilter = cf.dataset.cf; document.querySelectorAll('#crateFilters button').forEach(x => x.setAttribute('aria-pressed', x === cf)); render(); return; }
   const sf = e.target.closest('[data-sf]'); if (sf) { srcFilter = sf.dataset.sf; renderSources(); return; }
   const r = e.target.closest('.rate [data-r]'); if (r) { rate(r.dataset.r); return; }
   const tg = e.target.closest('[data-t]'); if (tg && cur) { const l = (item(cur).tags || []).slice(); const i = l.indexOf(tg.dataset.t); i < 0 ? l.push(tg.dataset.t) : l.splice(i, 1); setItem(cur, {tags: l}); return; }
