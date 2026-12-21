@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample-Scout</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f2,#0b1514);--card:light-dark(#fff,#13211f);--ink:light-dark(#122120,#e6f1ec);--mute:light-dark(#5b6b68,#93a8a2);--line:light-dark(#dde3de,#23332f);--deep:#0f3d3e;--on:#e9f5ef;--soft:#bcd8cd;--mint:#bfe8d6;--acc:#ff5a36;--warn:#f2b33d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px}
+textarea{min-height:64px;resize:vertical}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--line);white-space:nowrap}
+.k-treffer{background:var(--deep);color:var(--on)}
+.k-ueberraschung{background:var(--acc);color:#fff}
+.c-niedrig{background:var(--mint);color:#0f3d3e}
+.c-mittel{background:var(--warn);color:#3a2700}
+.c-hoch{background:#ffd3c8;color:#8a1d05}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mute{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* header */
+header{background:var(--deep);color:var(--on)}
+header .in{max-width:1400px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+header h1{font-size:26px;font-weight:800;margin-right:auto}
+.stats{display:flex;gap:18px;font-size:13px;color:var(--soft)}
+.stats b{font:800 20px/1 Archivo,sans-serif;color:var(--on);margin-right:4px}
+.stats .hot b{color:var(--acc)}
+header button{background:transparent;color:var(--on);border-color:#3c6c6c}
+#sync{font-size:13px;color:var(--soft);min-width:110px}
+
+/* layout */
+.app{max-width:1400px;margin:0 auto;padding:20px;display:grid;gap:20px}
+@media(min-width:960px){.app{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.stage{position:sticky;top:16px}}
+
+/* stage */
+.stage{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.screen{aspect-ratio:16/9;background:#06100f;position:relative}
+.screen>div,.screen iframe{position:absolute;inset:0;width:100%;height:100%}
+.idle{display:grid;place-items:center;color:var(--soft);text-align:center;padding:20px}
+.idle b{display:block;font:800 22px Archivo,sans-serif;color:var(--on);margin-bottom:6px}
+.err{position:absolute;inset:0;display:grid;place-items:center;background:#06100fee;color:var(--on);text-align:center;padding:20px}
+.err a{display:inline-flex;align-items:center;margin-top:10px;background:var(--acc);color:#fff;border-radius:10px;padding:10px 16px;text-decoration:none;font-weight:600}
+.panel{padding:16px 18px 18px;display:grid;gap:14px}
+.now h2{font-size:24px}
+.now .meta{margin-top:4px}
+.ctrl button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.loopinfo{font-size:13px;color:var(--mute)}
+.rate button[aria-pressed=true]{font-weight:600}
+.rate .rt[aria-pressed=true]{background:var(--deep);color:var(--on);border-color:var(--deep)}
+.rate .rv[aria-pressed=true]{background:var(--warn);color:#3a2700;border-color:var(--warn)}
+.rate .rn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tags button{min-height:36px;font-size:14px;border-radius:99px;padding:0 12px}
+.tags button[aria-pressed=true]{background:var(--mint);color:#0f3d3e;border-color:var(--mint)}
+.crate[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.why{margin:0}
+.keys{font-size:12px;color:var(--mute)}
+.keys kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit}
+
+/* side */
+nav{display:flex;gap:4px;border-bottom:2px solid var(--line);overflow-x:auto;margin-bottom:14px}
+nav a{text-decoration:none;padding:10px 16px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px;flex:none}
+nav a.on{color:var(--ink);border-color:var(--acc)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filters button{min-height:36px;font-size:14px;border-radius:99px}
+.filters button[aria-pressed=true]{background:var(--deep);color:var(--on);border-color:var(--deep)}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left;width:100%}
+.item.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .pills{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.item.r-nope{opacity:.55}
+.dot{font-size:12px;font-weight:700;color:var(--mute)}
+.dot.treffer{color:var(--deep)}:root .dot.treffer{color:light-dark(#0f3d3e,#bfe8d6)}
+.dot.vielleicht{color:#b07800}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font:800 20px Archivo,sans-serif;margin-bottom:4px}
+.grp{font-size:18px;margin:16px 0 6px}
+.src{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.src h3{font-size:17px}
+.src .vote button{min-height:36px;font-size:14px}
+.src .vote button[aria-pressed=true]{background:var(--deep);color:var(--on);border-color:var(--deep)}
+.src .vote .no[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.src.v-nein{opacity:.55}
+.mine{background:var(--acc);color:#fff}
+.open{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:var(--deep);color:var(--on);text-decoration:none;font-size:14px;font-weight:600}
+form.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;margin-bottom:14px}
+form.box label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.prim{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+.seed{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+
+/* settings */
+dialog{border:0;border-radius:18px;padding:0;max-width:520px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog form{padding:22px;display:grid;gap:12px}
+dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.banner{max-width:1400px;margin:16px auto 0;padding:0 20px}
+.banner div{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--warn);border-radius:12px;padding:12px 16px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Sample-Scout</h1>
+  <div class="stats">
+    <span class="hot"><b id="sNew">0</b>neu</span>
+    <span><b id="sHits">0</b>Treffer</span>
+    <span><b id="sCrate">0</b>Crate</span>
+  </div>
+  <span id="sync">Nicht verbunden</span>
+  <button id="reload" type="button">Neu laden</button>
+  <button id="openSet" type="button">Einstellungen</button>
+</div></header>
+<div class="banner" id="banner" hidden><div id="bannerText"></div></div>
+
+<div class="app">
+  <section class="stage" aria-label="Player">
+    <div class="screen" id="screen">
+      <div class="idle" id="idle"><div><b>Noch nichts ausgewählt</b>Wähl rechts einen Vorschlag aus.</div></div>
+      <div id="yt"></div>
+      <div class="err" id="err" hidden><div><div id="errText">Dieses Video darf nicht eingebettet abgespielt werden.</div><a id="errLink" href="https://www.youtube.com" target="_blank" rel="noopener">Auf YouTube öffnen</a></div></div>
+    </div>
+    <div class="panel" id="panel" hidden>
+      <div class="now">
+        <div class="row" style="justify-content:space-between;align-items:flex-start"><h2 id="nTitle"></h2><div class="row" id="nPills"></div></div>
+        <div class="meta mute" id="nMeta"></div>
+      </div>
+      <p class="why" id="nWhy"></p>
+      <div class="row ctrl">
+        <button id="bPrev" type="button" aria-label="Vorheriger">Zurück</button>
+        <button id="bBack" type="button">−5 s</button>
+        <button id="bPlay" type="button">Play</button>
+        <button id="bFwd" type="button">+5 s</button>
+        <button id="bNext" type="button" aria-label="Nächster">Weiter</button>
+      </div>
+      <div class="row ctrl">
+        <button id="bA" type="button">Loop-Start</button>
+        <button id="bB" type="button">Loop-Ende</button>
+        <button id="bLoop" type="button">Loop</button>
+        <button id="bJump" type="button">Zur Empfehlung</button>
+        <span class="loopinfo" id="loopInfo">Kein Loop gesetzt</span>
+      </div>
+      <div class="row rate">
+        <button class="rt" data-r="treffer" type="button" aria-pressed="false">Treffer</button>
+        <button class="rv" data-r="vielleicht" type="button" aria-pressed="false">Vielleicht</button>
+        <button class="rn" data-r="nope" type="button" aria-pressed="false">Nope</button>
+        <button class="crate" id="bCrate" type="button" aria-pressed="false">In die Crate</button>
+      </div>
+      <div class="row tags" id="tags"></div>
+      <label class="mute" id="statusWrap" hidden>Crate-Status
+        <select id="status"><option value="idee">Idee</option><option value="geflippt">Geflippt</option><option value="fertig">Im fertigen Beat</option></select>
+      </label>
+      <textarea id="note" placeholder="Notiz: Welche Stelle würdest du chopen? Warum (nicht)?" aria-label="Notiz"></textarea>
+      <p class="mute" id="nClr" style="margin:0"></p>
+      <div class="row" style="justify-content:space-between">
+        <a class="open" id="ytLink" href="https://www.youtube.com" target="_blank" rel="noopener">Auf YouTube öffnen</a>
+        <span class="keys"><kbd>Leertaste</kbd> Play · <kbd>N</kbd>/<kbd>P</kbd> weiter/zurück · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> bewerten · <kbd>A</kbd>/<kbd>B</kbd>/<kbd>L</kbd> Loop</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <nav>
+      <a href="#digs" id="tDigs">Vorschläge</a>
+      <a href="#crate" id="tCrate">Crate</a>
+      <a href="#seeds" id="tSeeds">Seeds</a>
+      <a href="#quellen" id="tSrc">Quellen</a>
+    </nav>
+    <div id="vDigs">
+      <div class="filters" id="filters">
+        <button data-f="neu" aria-pressed="true" type="button">Neu</button>
+        <button data-f="alle" aria-pressed="false" type="button">Alle</button>
+        <button data-f="treffer" aria-pressed="false" type="button">Volltreffer</button>
+        <button data-f="ueberraschung" aria-pressed="false" type="button">Überraschungen</button>
+        <button data-f="bewertet" aria-pressed="false" type="button">Bewertet</button>
+      </div>
+      <div class="list" id="digList"></div>
+    </div>
+    <div id="vCrate" hidden><div class="list" id="crateList"></div></div>
+    <div id="vSeeds" hidden>
+      <form class="box" id="seedForm">
+        <label>YouTube-Link<input id="fLink" type="url" required placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"></label>
+        <label>Was gefällt dir daran? (optional)<input id="fNote" autocomplete="off" placeholder="z. B. Rhodes-Intro, staubige Drums"></label>
+        <div><button class="prim" type="submit">Seed hinzufügen</button></div>
+      </form>
+      <div class="list" id="seedList"></div>
+    </div>
+    <div id="vSrc" hidden>
+      <div class="filters" id="srcFilters"></div>
+      <div id="srcList"></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="setForm">
+    <h2>Verbindung zu GitHub</h2>
+    <p class="mute" style="margin:0">Deine Daten liegen in deinem privaten Repository. Der Token bleibt nur in diesem Browser gespeichert.</p>
+    <label>GitHub-Benutzername<input id="sOwner" autocomplete="off" required></label>
+    <label>Daten-Repository<input id="sRepo" autocomplete="off" required value="sample-scout-data"></label>
+    <label>Token (fine-grained, nur für das Daten-Repo)<input id="sToken" type="password" autocomplete="off" required></label>
+    <p class="mute" id="setMsg" style="margin:0"></p>
+    <div class="row"><button class="prim" id="setSave" type="submit">Verbinden</button><button type="button" id="setCancel">Abbrechen</button><button type="button" id="setForget">Token löschen</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => new Date().toISOString();
+const TAGS = ['Drums','Melodie','Akkorde','Vibe','Textur/Sound','Vocals','Bassline','zu bekannt','zu clean','zu busy','Tempo passt nicht'];
+const KIND = {treffer:'Volltreffer', ueberraschung:'Überraschung'};
+const CLR = {niedrig:'Clearance entspannt', mittel:'Clearance mittel', hoch:'Clearance heikel'};
+const LS = {cfg:'scout-cfg', cache:'scout-cache'};
+const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+let cfg = ls.get(LS.cfg) || {};
+let digs = [], sources = [], state = {v:1, items:{}, seeds:{}, sourceVotes:{}};
+let filter = 'neu', srcFilter = 'alle', cur = null;
+
+/* ---------- GitHub ---------- */
+const api = p => `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${p}`;
+const hdr = () => ({Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'});
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
+const b64e = s => { const b = new TextEncoder().encode(s); let r = ''; for (let i = 0; i < b.length; i += 0x8000) r += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(r); };
+async function ghGet(path) {
+  const r = await fetch(api(path) + '?t=' + Date.now(), {headers: hdr(), cache: 'no-store'});
+  if (r.status === 404) return {data: null, sha: null};
+  if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), {status: r.status});
+  const j = await r.json();
+  return {data: JSON.parse(b64d(j.content)), sha: j.sha};
+}
+async function ghPut(path, data, sha, msg) {
+  const body = {message: msg, content: b64e(JSON.stringify(data, null, 2) + '\n')};
+  if (sha) body.sha = sha;
+  const r = await fetch(api(path), {method: 'PUT', headers: {...hdr(), 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), {status: r.status});
+  return (await r.json()).content.sha;
+}
+
+/* ---------- merge: newest entry per key wins ---------- */
+function mergeMap(a = {}, b = {}) {
+  const out = {...a};
+  for (const [k, v] of Object.entries(b)) if (!out[k] || (v.updatedAt || '') > (out[k].updatedAt || '')) out[k] = v;
+  return out;
+}
+const merge = (a, b) => ({v:1, items: mergeMap(a?.items, b?.items), seeds: mergeMap(a?.seeds, b?.seeds), sourceVotes: mergeMap(a?.sourceVotes, b?.sourceVotes)});
+
+/* ---------- sync ---------- */
+let saveTimer = null, saving = false, dirty = false;
+function setSync(t) { $('sync').textContent = t; }
+function banner(t) { $('banner').hidden = !t; $('bannerText').textContent = t || ''; }
+function cache() { ls.set(LS.cache, {digs, sources, state}); }
+function queueSave() { dirty = true; cache(); setSync('Ungespeichert …'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 1200); }
+async function save() {
+  if (!cfg.token) { setSync('Nur lokal gespeichert'); return; }
+  if (saving) { saveTimer = setTimeout(save, 800); return; }
+  saving = true; dirty = false; setSync('Speichert …');
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const remote = await ghGet('state.json');
+      state = merge(remote.data, state);
+      await ghPut('state.json', state, remote.sha, 'Bewertungen aktualisiert');
+      setSync('Gespeichert ' + new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}));
+      banner(''); cache(); saving = false; return;
+    } catch (e) {
+      if (e.status === 409 || e.status === 422) continue;
+      saving = false; dirty = true; setSync('Nicht gespeichert');
+      banner(e.status === 401 || e.status === 403 ? 'GitHub lehnt den Token ab. Prüf ihn in den Einstellungen.' : 'Speichern bei GitHub hat nicht geklappt. Deine Änderungen sind lokal gesichert und werden beim nächsten Mal mitgespeichert.');
+      return;
+    }
+  }
+  saving = false; dirty = true; setSync('Nicht gespeichert');
+}
+async function load() {
+  if (!cfg.token) { setSync('Nicht verbunden'); banner('Noch nicht mit GitHub verbunden. Öffne die Einstellungen, um deine Daten zu laden.'); return; }
+  setSync('Lädt …');
+  try {
+    const [d, s, st] = await Promise.all([ghGet('digs.json'), ghGet('sources.json'), ghGet('state.json')]);
+    digs = Array.isArray(d.data) ? d.data : [];
+    sources = Array.isArray(s.data) ? s.data : [];
+    state = merge(st.data, state);
+    cache(); render(); banner('');
+    setSync('Aktuell');
+    if (dirty || JSON.stringify(st.data ? merge(st.data, {}) : {}) !== JSON.stringify(state)) queueSave();
+  } catch (e) {
+    setSync('Offline');
+    banner(e.status === 401 || e.status === 403 ? 'GitHub lehnt den Token ab. Prüf ihn in den Einstellungen.' : e.status === 404 ? 'Repository nicht gefunden. Prüf Benutzername und Repo-Namen in den Einstellungen.' : 'GitHub ist gerade nicht erreichbar. Du siehst den zuletzt geladenen Stand.');
+  }
+}
+
+/* ---------- helpers ---------- */
+const item = id => state.items[id] || {};
+function setItem(id, patch) { state.items[id] = {...item(id), ...patch, updatedAt: now()}; queueSave(); render(); }
+const toSec = v => { if (typeof v === 'number') return v; if (!v) return 0; const p = String(v).split(':').map(Number); return p.some(isNaN) ? 0 : p.reduce((a, b) => a * 60 + b, 0); };
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const ytWatch = d => d.ytId ? `https://www.youtube.com/watch?v=${encodeURIComponent(d.ytId)}${toSec(d.start) ? '&t=' + toSec(d.start) + 's' : ''}` : 'https://www.youtube.com/results?search_query=' + encodeURIComponent([d.artist, d.title].filter(Boolean).join(' '));
+const safeUrl = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
+function ytIdFrom(u) { const m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; }
+
+/* ---------- routing ---------- */
+function route() {
+  const v = (location.hash || '#digs').slice(1);
+  const view = ['digs','crate','seeds','quellen'].includes(v) ? v : 'digs';
+  $('vDigs').hidden = view !== 'digs'; $('vCrate').hidden = view !== 'crate'; $('vSeeds').hidden = view !== 'seeds'; $('vSrc').hidden = view !== 'quellen';
+  $('tDigs').className = view === 'digs' ? 'on' : ''; $('tCrate').className = view === 'crate' ? 'on' : ''; $('tSeeds').className = view === 'seeds' ? 'on' : ''; $('tSrc').className = view === 'quellen' ? 'on' : '';
+}
+addEventListener('hashchange', route);
+
+/* ---------- lists ---------- */
+function sorted() { return digs.slice().sort((a, b) => (b.batch || '').localeCompare(a.batch || '') || (a.order ?? 0) - (b.order ?? 0)); }
+function visible() {
+  const l = sorted();
+  if (filter === 'neu') return l.filter(d => !item(d.id).rating);
+  if (filter === 'bewertet') return l.filter(d => item(d.id).rating);
+  if (filter === 'treffer' || filter === 'ueberraschung') return l.filter(d => d.kind === filter);
+  return l;
+}
+function row(d) {
+  const it = item(d.id);
+  const r = it.rating ? `<span class="dot ${esc(it.rating)}">${{treffer:'Treffer',vielleicht:'Vielleicht',nope:'Nope'}[it.rating] || ''}</span>` : '';
+  return `<button type="button" class="item r-${esc(it.rating || 'none')}${cur === d.id ? ' cur' : ''}" data-id="${esc(d.id)}">
+    <span><b>${esc(d.title)}</b><span class="mute">${[d.artist, d.year, d.country].filter(Boolean).map(esc).join(' · ')}</span></span>
+    <span class="pills">${r}${d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : ''}${it.crate ? '<span class="pill mine">Crate</span>' : ''}</span></button>`;
+}
+function render() {
+  $('sNew').textContent = digs.filter(d => !item(d.id).rating).length;
+  $('sHits').textContent = digs.filter(d => item(d.id).rating === 'treffer').length;
+  $('sCrate').textContent = digs.filter(d => item(d.id).crate).length;
+  const v = visible();
+  $('digList').innerHTML = v.length ? v.map(row).join('') : `<div class="empty"><b>${digs.length ? 'Alles durchgehört' : 'Noch keine Vorschläge'}</b>${digs.length ? 'Schreib Claude „neuer Dig“, dann kommt die nächste Runde.' : 'Sobald Claude die erste Runde abgelegt hat, erscheint sie hier. Tipp: „Neu laden“.'}</div>`;
+  const c = sorted().filter(d => item(d.id).crate);
+  $('crateList').innerHTML = c.length ? c.map(row).join('') : `<div class="empty"><b>Die Crate ist leer</b>Leg Funde mit „In die Crate“ hier ab.</div>`;
+  const seeds = Object.entries(state.seeds).filter(([, s]) => !s.deleted).sort((a, b) => (b[1].addedAt || '').localeCompare(a[1].addedAt || ''));
+  $('seedList').innerHTML = seeds.length ? seeds.map(([id, s]) => `<div class="seed" data-seed="${esc(id)}"><div><b>${esc(s.title || 'Seed')}</b><div class="mute">${esc(s.note || '')}</div></div>
+      <div class="row">${safeUrl(s.link) ? `<a class="open" href="${esc(s.link)}" target="_blank" rel="noopener">Öffnen</a>` : ''}<button type="button" data-del="${esc(id)}">Entfernen</button></div></div>`).join('')
+    : `<div class="empty"><b>Noch keine Seeds</b>Füg YouTube-Links deiner Lieblings-Samples hinzu, oder schick sie Claude im Chat.</div>`;
+  renderSources(); renderStage();
+}
+function renderSources() {
+  const types = [...new Set(sources.map(s => s.type).filter(Boolean))];
+  $('srcFilters').innerHTML = ['alle', 'deine', ...types].map(t => `<button type="button" data-sf="${esc(t)}" aria-pressed="${srcFilter === t}">${esc(t === 'alle' ? 'Alle' : t === 'deine' ? 'Deine Kanäle' : t)}</button>`).join('');
+  let l = sources;
+  if (srcFilter === 'deine') l = l.filter(s => s.mine); else if (srcFilter !== 'alle') l = l.filter(s => s.type === srcFilter);
+  const groups = [...new Set(l.map(s => s.group || 'Sonstiges'))];
+  $('srcList').innerHTML = l.length ? groups.map(g => `<h3 class="grp">${esc(g)}</h3><div class="list">${l.filter(s => (s.group || 'Sonstiges') === g).map(s => {
+    const v = state.sourceVotes[s.id]?.vote;
+    return `<div class="src v-${esc(v || 'none')}" data-src="${esc(s.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(s.name)}</h3><div class="row">${s.mine ? '<span class="pill mine">Dein Kanal</span>' : ''}<span class="pill">${esc(s.type || '')}</span></div></div>
+      ${s.focus ? `<div class="mute">${esc(s.focus)}</div>` : ''}${s.why ? `<div>${esc(s.why)}</div>` : ''}
+      <div class="row vote">${safeUrl(s.url) ? `<a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">Öffnen</a>` : ''}<button type="button" data-vote="ja" aria-pressed="${v === 'ja'}">Passt</button><button type="button" class="no" data-vote="nein" aria-pressed="${v === 'nein'}">Nicht meins</button></div></div>`;
+  }).join('')}</div>`).join('') : `<div class="empty"><b>Keine Quellen</b>Hier tauchen Kanäle, Blogs und Labels auf, die Claude für dich findet.</div>`;
+}
+
+/* ---------- stage / player ---------- */
+let player = null, ytReady = false, loop = {a: null, b: null, on: false}, pendingVideo = null;
+window.onYouTubeIframeAPIReady = () => { ytReady = true; if (pendingVideo) loadVideo(pendingVideo); };
+function loadVideo(d) {
+  $('err').hidden = true;
+  if (!d.ytId) { showErr('Für diesen Track ist noch kein Video hinterlegt.', d); return; }
+  if (!ytReady) { pendingVideo = d; return; }
+  pendingVideo = null; $('idle').hidden = true;
+  const start = toSec(d.start);
+  if (!player) {
+    player = new YT.Player('yt', {videoId: d.ytId, playerVars: {start, rel: 0, modestbranding: 1, playsinline: 1},
+      events: {onError: () => showErr('Dieses Video darf nicht eingebettet abgespielt werden.', digs.find(x => x.id === cur) || d), onStateChange: e => { $('bPlay').textContent = e.data === 1 ? 'Pause' : 'Play'; }}});
+  } else player.loadVideoById({videoId: d.ytId, startSeconds: start});
+}
+function showErr(t, d) { $('errText').textContent = t; $('errLink').href = ytWatch(d); $('err').hidden = false; $('idle').hidden = true; }
+const t = () => (player && player.getCurrentTime ? player.getCurrentTime() : 0);
+setInterval(() => { if (loop.on && player && loop.a != null && loop.b != null && t() >= loop.b) player.seekTo(loop.a, true); }, 120);
+function loopText() { $('loopInfo').textContent = loop.a == null && loop.b == null ? 'Kein Loop gesetzt' : `Loop ${loop.a != null ? fmt(loop.a) : '?'} – ${loop.b != null ? fmt(loop.b) : '?'}${loop.on ? ' (an)' : ''}`; $('bLoop').classList.toggle('on', loop.on); }
+
+function select(id, autoplay = true) {
+  const d = digs.find(x => x.id === id); if (!d) return;
+  cur = id; loop = {a: null, b: null, on: false}; loopText();
+  document.querySelectorAll('.item').forEach(e => e.classList.toggle('cur', e.dataset.id === id));
+  renderStage(); if (autoplay) loadVideo(d);
+}
+function renderStage() {
+  const d = digs.find(x => x.id === cur);
+  $('panel').hidden = !d; if (!d) return;
+  const it = item(d.id);
+  $('nTitle').textContent = d.title || '';
+  $('nMeta').textContent = [d.artist, d.year, d.country, d.genre].filter(Boolean).join(' · ');
+  $('nPills').innerHTML = (d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : '') + (d.clearance ? `<span class="pill c-${esc(d.clearance)}">${esc(CLR[d.clearance] || d.clearance)}</span>` : '');
+  $('nWhy').textContent = [d.why ? d.why + (/[.!?]$/.test(d.why) ? '' : '.') : '', d.start ? `Hör ab ${typeof d.start === 'number' ? fmt(d.start) : d.start}${d.startNote ? ': ' + d.startNote : ''}.` : ''].filter(Boolean).join(' ');
+  $('nClr').textContent = d.clearanceNote || '';
+  $('ytLink').href = ytWatch(d);
+  document.querySelectorAll('.rate [data-r]').forEach(b => b.setAttribute('aria-pressed', it.rating === b.dataset.r));
+  $('bCrate').setAttribute('aria-pressed', !!it.crate); $('bCrate').textContent = it.crate ? 'In der Crate' : 'In die Crate';
+  $('statusWrap').hidden = !it.crate; $('status').value = it.status || 'idee';
+  const tags = it.tags || [];
+  $('tags').innerHTML = TAGS.map(x => `<button type="button" data-t="${esc(x)}" aria-pressed="${tags.includes(x)}">${esc(x)}</button>`).join('');
+  if (document.activeElement !== $('note')) $('note').value = it.note || '';
+}
+function step(dir) {
+  const v = location.hash === '#crate' ? sorted().filter(d => item(d.id).crate) : visible();
+  if (!v.length) return;
+  let i = v.findIndex(d => d.id === cur); i = i < 0 ? 0 : (i + dir + v.length) % v.length;
+  select(v[i].id); document.querySelector(`.item[data-id="${CSS.escape(v[i].id)}"]`)?.scrollIntoView({block: 'nearest'});
+}
+function rate(r) { if (!cur) return; const it = item(cur); setItem(cur, {rating: it.rating === r ? null : r}); }
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const it = e.target.closest('.item'); if (it) { select(it.dataset.id); return; }
+  const f = e.target.closest('#filters button'); if (f) { filter = f.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === f)); render(); return; }
+  const sf = e.target.closest('[data-sf]'); if (sf) { srcFilter = sf.dataset.sf; renderSources(); return; }
+  const r = e.target.closest('.rate [data-r]'); if (r) { rate(r.dataset.r); return; }
+  const tg = e.target.closest('[data-t]'); if (tg && cur) { const l = (item(cur).tags || []).slice(); const i = l.indexOf(tg.dataset.t); i < 0 ? l.push(tg.dataset.t) : l.splice(i, 1); setItem(cur, {tags: l}); return; }
+  const vt = e.target.closest('[data-vote]'); if (vt) { const id = vt.closest('[data-src]').dataset.src; const old = state.sourceVotes[id]?.vote; state.sourceVotes[id] = {vote: old === vt.dataset.vote ? null : vt.dataset.vote, updatedAt: now()}; queueSave(); renderSources(); return; }
+  const del = e.target.closest('[data-del]'); if (del) { state.seeds[del.dataset.del] = {...state.seeds[del.dataset.del], deleted: true, updatedAt: now()}; queueSave(); render(); return; }
+});
+$('bCrate').onclick = () => { if (!cur) return; const it = item(cur); setItem(cur, it.crate ? {crate: false} : {crate: true, status: it.status || 'idee'}); };
+$('status').onchange = e => cur && setItem(cur, {status: e.target.value});
+$('note').onchange = e => cur && setItem(cur, {note: e.target.value});
+$('bPrev').onclick = () => step(-1); $('bNext').onclick = () => step(1);
+$('bPlay').onclick = () => { if (!player || !player.getPlayerState) return; player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo(); };
+$('bBack').onclick = () => player && player.seekTo(Math.max(0, t() - 5), true);
+$('bFwd').onclick = () => player && player.seekTo(t() + 5, true);
+$('bJump').onclick = () => { const d = digs.find(x => x.id === cur); if (player && d) player.seekTo(toSec(d.start), true); };
+$('bA').onclick = () => { if (!player) return; loop.a = t(); if (loop.b != null && loop.b <= loop.a) loop.b = null; loopText(); };
+$('bB').onclick = () => { if (!player) return; loop.b = t(); if (loop.a == null || loop.a >= loop.b) loop.a = Math.max(0, loop.b - 4); loop.on = true; player.seekTo(loop.a, true); loopText(); };
+$('bLoop').onclick = () => { if (loop.a == null || loop.b == null) return; loop.on = !loop.on; if (loop.on) player.seekTo(loop.a, true); loopText(); };
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,select,dialog') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); $('bPlay').click(); }
+  else if (k === 'n') step(1); else if (k === 'p') step(-1);
+  else if (k === '1') rate('treffer'); else if (k === '2') rate('vielleicht'); else if (k === '3') rate('nope');
+  else if (k === 'a') $('bA').click(); else if (k === 'b') $('bB').click(); else if (k === 'l') $('bLoop').click();
+  else if (k === 'arrowleft' && player) { e.preventDefault(); $('bBack').click(); } else if (k === 'arrowright' && player) { e.preventDefault(); $('bFwd').click(); }
+});
+$('seedForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const link = $('fLink').value.trim(); if (!safeUrl(link)) return;
+  const id = 's' + Date.now().toString(36);
+  state.seeds[id] = {link, ytId: ytIdFrom(link), title: '', note: $('fNote').value.trim(), addedAt: now(), updatedAt: now()};
+  queueSave(); e.target.reset(); render();
+});
+$('reload').onclick = load;
+$('openSet').onclick = () => { $('sOwner').value = cfg.owner || ''; $('sRepo').value = cfg.repo || 'sample-scout-data'; $('sToken').value = ''; $('sToken').required = !cfg.token; $('sToken').placeholder = cfg.token ? 'Gespeichert. Leer lassen, um ihn zu behalten.' : ''; $('setMsg').textContent = ''; $('dlg').showModal(); };
+$('setCancel').onclick = () => $('dlg').close();
+$('setForget').onclick = () => { delete cfg.token; ls.set(LS.cfg, cfg); $('setMsg').textContent = 'Token aus diesem Browser gelöscht.'; setSync('Nicht verbunden'); };
+$('setForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const next = {owner: $('sOwner').value.trim(), repo: $('sRepo').value.trim(), token: $('sToken').value.trim() || cfg.token};
+  const prev = cfg; cfg = next; $('setMsg').textContent = 'Prüfe Verbindung …';
+  try {
+    const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, {headers: hdr(), cache: 'no-store'});
+    if (!r.ok) throw Object.assign(new Error(), {status: r.status});
+    ls.set(LS.cfg, cfg); $('dlg').close(); load();
+  } catch (err) {
+    cfg = prev;
+    $('setMsg').textContent = err.status === 404 ? 'Repository nicht gefunden, oder der Token hat keinen Zugriff darauf.' : err.status === 401 ? 'Der Token ist ungültig oder abgelaufen.' : 'GitHub ist nicht erreichbar. Versuch es gleich noch mal.';
+  }
+});
+addEventListener('beforeunload', e => { if (dirty || saving) { save(); e.preventDefault(); } });
+
+/* ---------- boot ---------- */
+const c = ls.get(LS.cache);
+if (c) { digs = c.digs || []; sources = c.sources || []; state = merge(c.state, {}); }
+route(); render(); load();
+const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
