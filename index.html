@@ -29,6 +29,9 @@ textarea{width:100%;min-height:56px;resize:vertical}
 .hot{background:var(--acc);color:#fff}
 .chip{min-height:32px;font-size:13px;border-radius:99px;padding:0 11px}
 .chip[aria-pressed=true]{background:var(--mint);color:#0f3d3e;border-color:var(--mint)}
+.chip.sugg:not([aria-pressed=true]){border:1.5px dashed var(--acc)}
+.chip.newv{border-style:dashed;color:var(--mute)}
+.moreV{display:contents}.moreV>summary{list-style:none;display:inline-flex;align-items:center;cursor:pointer;border:1px dashed var(--line);}.moreV>summary::-webkit-details-marker{display:none}.moreV[open]>summary{display:none}.moreV>.row{width:100%}
 .seg button[aria-pressed=true]{background:var(--deep);color:var(--on);border-color:var(--deep)}
 .prim{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
 .ts{min-height:28px;padding:0 8px;border-radius:6px;font-size:14px;font-weight:600;color:var(--acc);background:transparent;border:1px solid var(--acc)}
@@ -204,7 +207,7 @@ details.more[open]{display:grid;gap:10px}
           <button type="button" data-v="tracks" aria-pressed="false">Tracks</button>
         </div>
         <div class="row"><select id="cProj" aria-label="Vibe"></select><button type="button" id="newProj">+ Vibe</button><button type="button" id="renProj" hidden>Umbenennen</button><button type="button" id="delProj" hidden>Vibe löschen</button></div>
-        <div class="row" id="motFilters"><select id="cInst" aria-label="Instrument"></select><select id="cKey" aria-label="Passend zu Tonart" title="Gleiche Tonart, ±1 Halbton und Paralleltonart"></select><select id="cCat" aria-label="Kategorie"></select><select id="cLand" aria-label="Land"></select></div>
+        <div class="row" id="motFilters"><select id="cInst" aria-label="Instrument"></select><select id="cKey" aria-label="Passend zu Tonart" title="Gleiche Tonart, ±1 Halbton und Paralleltonart"></select><select id="cCat" aria-label="Kategorie" hidden></select><select id="cLand" aria-label="Land"></select></div>
       </div>
       <div class="list" id="colList"></div>
     </div>
@@ -333,7 +336,7 @@ async function load() {
     const [d, s, st, p] = await Promise.all([ghGet('digs.json'), ghGet('sources.json'), ghGet('state.json'), ghGet('profile.json')]);
     digs = Array.isArray(d.data) ? d.data : []; sources = Array.isArray(s.data) ? s.data : []; profile = p.data || {};
     const before = JSON.stringify(merge(st.data, {}));
-    state = merge(st.data, state);
+    state = merge(st.data, state); ensureVibes();
     cache(); render(); banner(''); setSync('Aktuell');
     if (dirty || before !== JSON.stringify(state)) queueSave();
   } catch (e) {
@@ -394,13 +397,44 @@ function fillDigFilters() {
 }
 
 /* ---------- SAMMLUNG ---------- */
+const vibeNames = l => (l || []).map(x => state.projects?.[x]).filter(p => p && !p.deleted).map(p => p.name);
 const inProj = obj => !ui.proj || (obj.projects || []).includes(ui.proj);
 function chopView([id, c]) {
   const d = digs.find(x => x.id === c.digId) || {};
   const st = spots(d).find(x => Math.abs(toSec(x.von) - c.a) <= 2);
   return {id, c, d, inst: c.instrument || (st && st.instrument) || 'Unsortiert', key: c.tonart || (st && st.tonart) || '', land: land(d)};
 }
-const projChips = (kind, id, list) => liveProjects().map(([pid, p]) => `<button type="button" class="chip" data-proj="${esc(pid)}" data-kind="${kind}" data-oid="${esc(id)}" aria-pressed="${(list || []).includes(pid)}">${esc(p.name)}</button>`).join('');
+const projChips = (kind, id, list, compact) => { const sg = vibeSuggest(kind, id), l = list || []; const pl = liveProjects().sort((a, b) => (l.includes(b[0]) - l.includes(a[0])) || (sg.has(b[0]) - sg.has(a[0])));
+  const chip = ([pid, p]) => `<button type="button" class="chip${sg.has(pid) && !l.includes(pid) ? ' sugg' : ''}" data-proj="${esc(pid)}" data-kind="${kind}" data-oid="${esc(id)}" aria-pressed="${l.includes(pid)}">${esc(p.name)}</button>`;
+  if (compact) { const top = pl.filter(([pid]) => l.includes(pid) || sg.has(pid)), rest = pl.filter(x => !top.includes(x)); return top.map(chip).join('') + (rest.length ? `<details class="moreV"><summary class="chip newv">+ Vibe</summary><div class="row" style="margin-top:6px">${rest.map(chip).join('')}<button type="button" class="chip newv" data-newvibe="1" data-kind="${kind}" data-oid="${esc(id)}">+ neu</button></div></details>` : ''); }
+  return pl.map(([pid, p]) => `<button type="button" class="chip${sg.has(pid) && !l.includes(pid) ? ' sugg' : ''}" data-proj="${esc(pid)}" data-kind="${kind}" data-oid="${esc(id)}" aria-pressed="${l.includes(pid)}"${sg.has(pid) && !l.includes(pid) ? ' title="Vorschlag aus der Analyse und deinen bisherigen Zuordnungen"' : ''}>${esc(p.name)}</button>`).join('') + `<button type="button" class="chip newv" data-newvibe="1" data-kind="${kind}" data-oid="${esc(id)}">+ neu</button>`; };
+const DEFAULT_VIBES = [['v-pianojazz', 'Piano Jazz'], ['v-triphop', 'Trip-Hop'], ['v-textures', 'Textures'], ['v-soulful', 'Soulful'], ['v-drumless', 'Drumless'], ['v-sax', 'Saxophone'], ['v-flute', 'Flute'], ['v-interlude', 'Interlude Style'], ['v-bass', 'Bassline']];
+const CAT2VIBE = {'Drumless': 'v-drumless', 'Trip-Hop': 'v-triphop', 'Textur': 'v-textures', 'Interlude': 'v-interlude'};
+const INST2VIBE = {'Piano': 'v-pianojazz', 'Sax': 'v-sax', 'Flöte': 'v-flute', 'Textur': 'v-textures', 'Bass': 'v-bass'};
+function ensureVibes() {
+  const T0 = '2026-12-22T10:00:00Z'; state.projects = state.projects || {};
+  for (const [id, name] of DEFAULT_VIBES) if (!state.projects[id]) state.projects[id] = {name, addedAt: T0, updatedAt: T0};
+  for (const [cid, c] of Object.entries(state.chops || {})) { if (c.deleted || c.vibesMigrated) continue; const add = (c.cats || []).map(x => CAT2VIBE[x]).filter(Boolean); state.chops[cid] = {...c, projects: [...new Set([...(c.projects || []), ...add])], vibesMigrated: true, updatedAt: now()}; }
+}
+function featOf(kind, id) {
+  if (kind === 'track') { const d = digs.find(x => x.id === id) || {}, a = d.analyse || {}; const ins = Object.entries(a.instrumente || {}).sort((x, y) => y[1] - x[1]);
+    return {inst: ins[0] && ins[0][1] >= 0.25 ? ins[0][0] : '', drum: a.drum_anteil, drumless: (a.drumless_sekunden || 0) >= 30, moll: /Moll/.test(a.tonart || '')}; }
+  const c = state.chops[id]; if (!c) return {}; const v = chopView([id, c]); const st = spots(v.d).find(x => Math.abs(toSec(x.von) - c.a) <= 2);
+  return {inst: v.inst, drum: st ? st.drums : null, drumless: !!(st && st.drumless), moll: /Moll/.test(v.key)};
+}
+function vibeSuggest(kind, id) {
+  const f = featOf(kind, id), out = new Set(), live = new Set(liveProjects().map(x => x[0]));
+  if (f.drumless || (f.drum != null && f.drum < 0.1)) out.add('v-drumless');
+  if (INST2VIBE[f.inst]) out.add(INST2VIBE[f.inst]);
+  const pool = kind === 'track' ? Object.entries(state.items || {}).filter(([k, it]) => k !== id && !it.deleted).map(([k, it]) => [k, it.projects || []]) : liveChops().filter(([k]) => k !== id).map(([k, c]) => [k, c.projects || []]);
+  for (const pid of live) {
+    const mem = pool.filter(([, l]) => l.includes(pid)).map(([k]) => featOf(kind, k)).filter(m => m.inst || m.drum != null); if (mem.length < 2) continue;
+    const insts = mem.map(m => m.inst), moll = mem.filter(m => m.moll).length / mem.length, dr = mem.filter(m => m.drum != null), md = dr.length ? dr.reduce((a, m) => a + m.drum, 0) / dr.length : null;
+    const instOk = f.inst && insts.filter(x => x === f.inst).length >= Math.max(1, mem.length * 0.4), modeOk = (moll >= 0.7 && f.moll) || (moll <= 0.3 && !f.moll) || (moll > 0.3 && moll < 0.7), drOk = md == null || f.drum == null || Math.abs(f.drum - md) < 0.08;
+    if (instOk && modeOk && drOk) out.add(pid);
+  }
+  return new Set([...out].filter(x => live.has(x)));
+}
 function renderCollection() {
   // project selector
   const pl = liveProjects();
@@ -413,7 +447,7 @@ function renderCollection() {
     const l = digs.filter(d => item(d.id).crate && inProj(item(d.id)));
     $('colList').innerHTML = l.length ? l.map(d => { const it = item(d.id); return `<div class="card" data-oid="${esc(d.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(d.artist)} – ${esc(d.title)}</h3><button type="button" class="ts" data-open="${esc(d.id)}">Abspielen</button></div>
       <div class="row"><span class="mute">Status</span><select data-status="${esc(d.id)}">${['idee', 'geflippt', 'fertig'].map(s => `<option value="${s}"${(it.status || 'idee') === s ? ' selected' : ''}>${{idee: 'Idee', geflippt: 'Geflippt', fertig: 'Im fertigen Beat'}[s]}</option>`).join('')}</select>${it.rating ? `<span class="pill">${RLAB[it.rating]}</span>` : ''}${land(d) ? `<span class="pill">${esc(land(d))}</span>` : ''}</div>
-      ${pl.length ? `<div class="row"><span class="mute">Vibes</span>${projChips('track', d.id, it.projects)}</div>` : ''}${it.note ? `<div class="mute">${esc(it.note)}</div>` : ''}</div>`; }).join('')
+      ${pl.length ? `<div class="row"><span class="mute">Vibes</span>${projChips('track', d.id, it.projects, true)}</div>` : ''}${it.note ? `<div class="mute">${esc(it.note)}</div>` : ''}</div>`; }).join('')
       : `<div class="empty"><b>${ui.proj ? 'Noch nichts in diesem Vibe' : 'Noch keine Tracks gesammelt'}</b>Im Player auf „In Sammlung“ klicken.${ui.proj ? ' Danach hier den Vibe zuordnen.' : ''}</div>`;
     return;
   }
@@ -426,12 +460,11 @@ function renderCollection() {
   $('colList').innerHTML = l.length ? l.map(({id, c, d, inst, key}) => `<div class="card" data-oid="${esc(id)}">
       <div class="row" style="justify-content:space-between"><h3>${esc(d.artist || '')} – ${esc(d.title || '')}</h3><button type="button" class="ts" data-play="${esc(id)}">${fmtP(c.a)}–${fmtP(c.b)}</button></div>
       <div class="row"><select data-inst="${esc(id)}" aria-label="Instrument">${[...new Set([inst, ...INSTS])].map(x => `<option${x === inst ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>${key ? `<span class="pill">${esc(key)}</span>` : ''}${land(d) ? `<span class="pill">${esc(land(d))}</span>` : ''}</div>
-      <details><summary class="mute" style="cursor:pointer">Kategorien, Vibes, Start/Ende</summary><div style="display:grid;gap:6px;margin-top:6px">
-        <div class="row">${CATS.map(x => `<button type="button" class="chip" data-tog="${esc(id)}" data-c="${esc(x)}" aria-pressed="${(c.cats || []).includes(x)}">${esc(x)}</button>`).join('')}</div>
-        ${pl.length ? `<div class="row"><span class="mute">Vibes</span>${projChips('chop', id, c.projects)}</div>` : ''}
+      <details><summary class="mute" style="cursor:pointer">Vibes, Start/Ende</summary><div style="display:grid;gap:6px;margin-top:6px">
+        <div class="row"><span class="mute">Vibes</span>${projChips('chop', id, c.projects)}</div>
         <div class="row"><span class="mute">Start</span><button type="button" data-edit="${esc(id)}" data-k="a" data-d="-0.5">−0,5</button><button type="button" data-edit="${esc(id)}" data-k="a" data-d="0.5">+0,5</button><span class="mute">Ende</span><button type="button" data-edit="${esc(id)}" data-k="b" data-d="-0.5">−0,5</button><button type="button" data-edit="${esc(id)}" data-k="b" data-d="0.5">+0,5</button><button type="button" data-delchop="${esc(id)}">Entfernen</button></div>
       </div></details>
-      ${(c.cats || []).length ? `<div class="row">${c.cats.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>` : ''}${c.note ? `<div class="mute">${esc(c.note)}</div>` : ''}</div>`).join('')
+      ${vibeNames(c.projects).length ? `<div class="row">${vibeNames(c.projects).map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>` : ''}${c.note ? `<div class="mute">${esc(c.note)}</div>` : ''}</div>`).join('')
     : `<div class="empty"><b>${ui.proj ? 'Noch keine Motive in diesem Vibe' : 'Noch keine Motive'}</b>Im Player bei einer Stelle auf ☆ klicken, dann ist sie mit Instrument und Tonart gemerkt.</div>`;
 }
 
@@ -505,7 +538,7 @@ function renderStage() {
   document.querySelectorAll('.rate [data-r]').forEach(b => b.setAttribute('aria-pressed', it.rating === b.dataset.r));
   $('bCol').setAttribute('aria-pressed', !!it.crate); $('bCol').textContent = it.crate ? '★ In Sammlung' : 'In Sammlung';
   const pl = liveProjects();
-  $('projRow').hidden = !(it.crate && pl.length);
+  $('projRow').hidden = false;
   $('projRow').innerHTML = `<span class="mute">Vibes</span>${projChips('track', d.id, it.projects)}`;
   $('spots').hidden = !st.length; $('spots').innerHTML = st.slice(0, 3).map((x, i) => spotLine(d, x, i)).join('') + (st.length > 3 ? `<div class="mute">+ ${st.length - 3} weitere unter „Mehr“</div>` : '');
   $('spotsAll').hidden = st.length <= 3; $('spotsAll').innerHTML = st.slice(3).map((x, i) => spotLine(d, x, i + 3)).join('');
@@ -544,7 +577,7 @@ function saveSpot(i) {
   if (ex) { state.chops[ex[0]] = {...ex[1], deleted: true, updatedAt: now()}; curChop = null; toast('Motiv entfernt'); }
   else {
     const nid = 'c' + Date.now().toString(36), cats = [x.drumless ? 'Drumless' : null].filter(Boolean);
-    state.chops[nid] = {digId: cur, a, b, cats, instrument: x.instrument, tonart: x.tonart, note: '', projects: ui.proj ? [ui.proj] : [], addedAt: now(), updatedAt: now()};
+    state.chops[nid] = {digId: cur, a, b, cats, instrument: x.instrument, tonart: x.tonart, note: '', projects: [...new Set([ui.proj, x.drumless ? 'v-drumless' : ''].filter(Boolean))], vibesMigrated: true, addedAt: now(), updatedAt: now()};
     curChop = nid; loop = {a, b, on: true}; loopText();
     if (player && player.seekTo) { player.seekTo(a, true); player.playVideo(); }
     toast('Gemerkt: ' + x.instrument + ' · ' + x.tonart);
@@ -581,7 +614,8 @@ document.addEventListener('click', e => {
   if ((el = T('[data-sf]'))) { ui.srcFilter = el.dataset.sf; saveUi(); return renderSources(); }
   if ((el = T('.rate [data-r]'))) return rate(el.dataset.r);
   if ((el = T('[data-t]')) && cur) { const l = (item(cur).tags || []).slice(), i = l.indexOf(el.dataset.t); i < 0 ? l.push(el.dataset.t) : l.splice(i, 1); return setItem(cur, {tags: l}); }
-  if ((el = T('[data-proj]'))) { const {proj, kind, oid} = el.dataset; if (kind === 'track') { const l = (item(oid).projects || []).slice(), i = l.indexOf(proj); i < 0 ? l.push(proj) : l.splice(i, 1); return setItem(oid, {projects: l}); } const c = {...state.chops[oid]}, l = (c.projects || []).slice(), i = l.indexOf(proj); i < 0 ? l.push(proj) : l.splice(i, 1); c.projects = l; c.updatedAt = now(); state.chops[oid] = c; queueSave(); return render(); }
+  if ((el = T('[data-newvibe]'))) return openProjDialog(null, {kind: el.dataset.kind, oid: el.dataset.oid, anchor: el.closest('.row')});
+  if ((el = T('[data-proj]'))) { const {proj, kind, oid} = el.dataset; if (kind === 'track') { const l = (item(oid).projects || []).slice(), i = l.indexOf(proj); const add = i < 0; add ? l.push(proj) : l.splice(i, 1); return setItem(oid, add ? {projects: l, crate: true} : {projects: l}); } const c = {...state.chops[oid]}, l = (c.projects || []).slice(), i = l.indexOf(proj); i < 0 ? l.push(proj) : l.splice(i, 1); c.projects = l; c.updatedAt = now(); state.chops[oid] = c; queueSave(); return render(); }
   if ((el = T('[data-tog]'))) { const id = el.dataset.tog, c = {...state.chops[id]}, l = (c.cats || []).slice(), i = l.indexOf(el.dataset.c); i < 0 ? l.push(el.dataset.c) : l.splice(i, 1); c.cats = l; c.updatedAt = now(); state.chops[id] = c; queueSave(); return render(); }
   if ((el = T('[data-edit]'))) { const id = el.dataset.edit, c = {...state.chops[id]}; c[el.dataset.k] = Math.max(0, Math.round((c[el.dataset.k] + +el.dataset.d) * 100) / 100); if (c.b - c.a < 0.5) return; c.updatedAt = now(); state.chops[id] = c; queueSave(); if (curChop === id) { loop = {a: c.a, b: c.b, on: true}; loopText(); player?.seekTo?.(c.a, true); } return render(); }
   if ((el = T('[data-delchop]'))) { const id = el.dataset.delchop; state.chops[id] = {...state.chops[id], deleted: true, updatedAt: now()}; queueSave(); return render(); }
@@ -597,16 +631,31 @@ document.addEventListener('change', e => {
 ['cInst', 'cKey', 'cCat', 'cLand'].forEach(i => $(i).addEventListener('change', renderCollection));
 $('cProj').addEventListener('change', () => { ui.proj = $('cProj').value; saveUi(); render(); });
 $('newProj').onclick = () => openProjDialog();
-const VIBE_IDEEN = ['Late Night', 'Regen', 'Nebel', 'Dunkel & warm', 'Schwebend', 'Sonntagmorgen', 'Wehmut', 'Staub & Vinyl'];
-function openProjDialog(id) {
+const VIBE_IDEEN = ['Late Night', 'Nebel', 'Dunkel & warm', 'Verträumt', 'Staubig', 'Noir', 'Strings', 'Vibes & Mallets'];
+function openProjDialog(id, target) {
   const old = id ? state.projects[id].name : '';
   const wrap = document.createElement('div'); wrap.className = 'card'; wrap.style.marginBottom = '10px';
-  wrap.innerHTML = `<label class="mute">${id ? 'Vibe umbenennen' : 'Neuer Vibe'}<input id="projName" value="${esc(old)}" placeholder="z. B. Late Night, Regen, Nebel" style="width:100%" autocomplete="off"></label>${id ? '' : '<div class="row">' + VIBE_IDEEN.map(v => `<button type="button" class="chip vibeIdee">${esc(v)}</button>`).join('') + '</div>'}<div class="row"><button type="button" class="prim" id="projOk">Speichern</button><button type="button" id="projNo">Abbrechen</button></div>`;
+  wrap.innerHTML = `<label class="mute">${id ? 'Vibe umbenennen' : 'Neuer Vibe'}<input id="projName" value="${esc(old)}" placeholder="z. B. Late Night, Regen, Nebel" style="width:100%" autocomplete="off"></label>${id ? '' : '<div class="row">' + VIBE_IDEEN.filter(v => !liveProjects().some(([, p]) => p.name.toLowerCase() === v.toLowerCase())).map(v => `<button type="button" class="chip vibeIdee">${esc(v)}</button>`).join('') + '</div>'}<div class="row"><button type="button" class="prim" id="projOk">Speichern</button><button type="button" id="projNo">Abbrechen</button></div>`;
   wrap.querySelectorAll('.vibeIdee').forEach(b => b.onclick = () => { $('projName').value = b.textContent; $('projName').focus(); });
-  $('colList').before(wrap); $('projName').focus();
+  document.querySelector('.vibeDlg')?.remove(); wrap.classList.add('vibeDlg'); if (target && target.anchor) target.anchor.after(wrap); else $('colList').before(wrap); $('projName').focus();
   const close = () => wrap.remove();
   $('projNo').onclick = close;
-  const ok = () => { const name = $('projName').value.trim(); if (!name) return; if (id) state.projects[id] = {...state.projects[id], name, updatedAt: now()}; else { const nid = 'p' + Date.now().toString(36); state.projects[nid] = {name, addedAt: now(), updatedAt: now()}; ui.proj = nid; saveUi(); } close(); queueSave(); render(); toast(id ? 'Umbenannt' : 'Vibe angelegt: ' + name); };
+  const ok = () => { const name = $('projName').value.trim(); if (!name) return;
+    const same = liveProjects().find(([pid, p]) => pid !== id && p.name.toLowerCase() === name.toLowerCase());
+    let msg;
+    if (id && same) { // umbenennen auf vorhandenen Namen = zusammenführen
+      const sw = l => (l || []).includes(id) ? [...new Set((l || []).map(x => x === id ? same[0] : x))] : l;
+      for (const [k, it] of Object.entries(state.items || {})) if ((it.projects || []).includes(id)) state.items[k] = {...it, projects: sw(it.projects), updatedAt: now()};
+      for (const [k, c] of Object.entries(state.chops || {})) if ((c.projects || []).includes(id)) state.chops[k] = {...c, projects: sw(c.projects), updatedAt: now()};
+      state.projects[id] = {...state.projects[id], deleted: true, updatedAt: now()}; ui.proj = same[0]; saveUi(); msg = 'Zusammengeführt mit „' + same[1].name + '“';
+    } else if (id) { state.projects[id] = {...state.projects[id], name, updatedAt: now()}; msg = 'Umbenannt'; }
+    else {
+      const nid = same ? same[0] : 'p' + Date.now().toString(36); if (!same) state.projects[nid] = {name, addedAt: now(), updatedAt: now()};
+      if (target && target.oid) { if (target.kind === 'track') { const it = item(target.oid); state.items[target.oid] = {...it, projects: [...new Set([...(it.projects || []), nid])], crate: true, updatedAt: now()}; } else { const c = state.chops[target.oid]; state.chops[target.oid] = {...c, projects: [...new Set([...(c.projects || []), nid])], updatedAt: now()}; } }
+      else { ui.proj = nid; saveUi(); }
+      msg = (same ? 'Gibt es schon: ' : 'Vibe angelegt: ') + name;
+    }
+    close(); queueSave(); render(); toast(msg); };
   $('projOk').onclick = ok; $('projName').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
 }
 $('renProj').onclick = () => ui.proj && openProjDialog(ui.proj);
@@ -623,7 +672,7 @@ $('bFwd').onclick = () => player?.seekTo?.(t() + 5, true);
 $('bA').onclick = () => { if (!player) return; loop.a = t(); if (loop.b != null && loop.b <= loop.a) loop.b = null; loopText(); };
 $('bB').onclick = () => { if (!player) return; loop.b = t(); if (loop.a == null || loop.a >= loop.b) loop.a = Math.max(0, loop.b - 4); loop.on = true; player.seekTo(loop.a, true); loopText(); };
 $('bLoop').onclick = () => { if (loop.a == null || loop.b == null) return; loop.on = !loop.on; if (loop.on) player.seekTo(loop.a, true); loopText(); };
-$('bChop').onclick = () => { if (!cur || !player?.getCurrentTime) return; const a = loop.a != null && loop.b != null ? loop.a : t(), b = loop.a != null && loop.b != null ? loop.b : t() + 8; const nid = 'c' + Date.now().toString(36); state.chops[nid] = {digId: cur, a: Math.round(a * 100) / 100, b: Math.round(b * 100) / 100, cats: [], instrument: 'Unsortiert', tonart: '', note: '', projects: ui.proj ? [ui.proj] : [], addedAt: now(), updatedAt: now()}; curChop = nid; loop = {a, b, on: true}; loopText(); queueSave(); render(); toast('Motiv gemerkt. Instrument und Kategorie in der Sammlung festlegen.'); };
+$('bChop').onclick = () => { if (!cur || !player?.getCurrentTime) return; const a = loop.a != null && loop.b != null ? loop.a : t(), b = loop.a != null && loop.b != null ? loop.b : t() + 8; const nid = 'c' + Date.now().toString(36); state.chops[nid] = {digId: cur, a: Math.round(a * 100) / 100, b: Math.round(b * 100) / 100, cats: [], instrument: 'Unsortiert', tonart: '', note: '', projects: ui.proj ? [ui.proj] : [], vibesMigrated: true, addedAt: now(), updatedAt: now()}; curChop = nid; loop = {a, b, on: true}; loopText(); queueSave(); render(); toast('Motiv gemerkt. Instrument und Kategorie in der Sammlung festlegen.'); };
 $('bUpd').onclick = () => { const c = curChop && state.chops[curChop]; if (!c || loop.a == null || loop.b == null) return; state.chops[curChop] = {...c, a: Math.round(loop.a * 100) / 100, b: Math.round(loop.b * 100) / 100, updatedAt: now()}; queueSave(); loopText(); render(); toast('Motiv aktualisiert: ' + fmtP(loop.a) + '–' + fmtP(loop.b)); };
 document.addEventListener('keydown', e => {
   if (e.target.closest('input,textarea,select,dialog') || e.metaKey || e.ctrlKey || e.altKey) return;
