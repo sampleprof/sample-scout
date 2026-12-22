@@ -203,7 +203,7 @@ details.more[open]{display:grid;gap:10px}
           <button type="button" data-v="motive" aria-pressed="true">Motive</button>
           <button type="button" data-v="tracks" aria-pressed="false">Tracks</button>
         </div>
-        <div class="row"><select id="cProj" aria-label="Projekt"></select><button type="button" id="newProj">+ Projekt</button><button type="button" id="renProj" hidden>Umbenennen</button><button type="button" id="delProj" hidden>Projekt löschen</button></div>
+        <div class="row"><select id="cProj" aria-label="Vibe"></select><button type="button" id="newProj">+ Vibe</button><button type="button" id="renProj" hidden>Umbenennen</button><button type="button" id="delProj" hidden>Vibe löschen</button></div>
         <div class="row" id="motFilters"><select id="cInst" aria-label="Instrument"></select><select id="cKey" aria-label="Passend zu Tonart" title="Gleiche Tonart, ±1 Halbton und Paralleltonart"></select><select id="cCat" aria-label="Kategorie"></select><select id="cLand" aria-label="Land"></select></div>
       </div>
       <div class="list" id="colList"></div>
@@ -405,7 +405,7 @@ function renderCollection() {
   // project selector
   const pl = liveProjects();
   if (ui.proj && !pl.some(([id]) => id === ui.proj)) ui.proj = '';
-  $('cProj').innerHTML = '<option value="">Alle Projekte</option>' + pl.map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}</option>`).join('');
+  $('cProj').innerHTML = '<option value="">Alle Vibes</option>' + pl.map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}</option>`).join('');
   $('cProj').value = ui.proj; $('renProj').hidden = $('delProj').hidden = !ui.proj;
   document.querySelectorAll('#colSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ui.colView));
   $('motFilters').hidden = ui.colView !== 'motive';
@@ -413,8 +413,8 @@ function renderCollection() {
     const l = digs.filter(d => item(d.id).crate && inProj(item(d.id)));
     $('colList').innerHTML = l.length ? l.map(d => { const it = item(d.id); return `<div class="card" data-oid="${esc(d.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(d.artist)} – ${esc(d.title)}</h3><button type="button" class="ts" data-open="${esc(d.id)}">Abspielen</button></div>
       <div class="row"><span class="mute">Status</span><select data-status="${esc(d.id)}">${['idee', 'geflippt', 'fertig'].map(s => `<option value="${s}"${(it.status || 'idee') === s ? ' selected' : ''}>${{idee: 'Idee', geflippt: 'Geflippt', fertig: 'Im fertigen Beat'}[s]}</option>`).join('')}</select>${it.rating ? `<span class="pill">${RLAB[it.rating]}</span>` : ''}${land(d) ? `<span class="pill">${esc(land(d))}</span>` : ''}</div>
-      ${pl.length ? `<div class="row"><span class="mute">Projekte</span>${projChips('track', d.id, it.projects)}</div>` : ''}${it.note ? `<div class="mute">${esc(it.note)}</div>` : ''}</div>`; }).join('')
-      : `<div class="empty"><b>${ui.proj ? 'Noch nichts in diesem Projekt' : 'Noch keine Tracks gesammelt'}</b>Im Player auf „In Sammlung“ klicken.${ui.proj ? ' Danach hier das Projekt zuordnen.' : ''}</div>`;
+      ${pl.length ? `<div class="row"><span class="mute">Vibes</span>${projChips('track', d.id, it.projects)}</div>` : ''}${it.note ? `<div class="mute">${esc(it.note)}</div>` : ''}</div>`; }).join('')
+      : `<div class="empty"><b>${ui.proj ? 'Noch nichts in diesem Vibe' : 'Noch keine Tracks gesammelt'}</b>Im Player auf „In Sammlung“ klicken.${ui.proj ? ' Danach hier den Vibe zuordnen.' : ''}</div>`;
     return;
   }
   const all = liveChops().map(chopView);
@@ -426,13 +426,13 @@ function renderCollection() {
   $('colList').innerHTML = l.length ? l.map(({id, c, d, inst, key}) => `<div class="card" data-oid="${esc(id)}">
       <div class="row" style="justify-content:space-between"><h3>${esc(d.artist || '')} – ${esc(d.title || '')}</h3><button type="button" class="ts" data-play="${esc(id)}">${fmtP(c.a)}–${fmtP(c.b)}</button></div>
       <div class="row"><select data-inst="${esc(id)}" aria-label="Instrument">${[...new Set([inst, ...INSTS])].map(x => `<option${x === inst ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>${key ? `<span class="pill">${esc(key)}</span>` : ''}${land(d) ? `<span class="pill">${esc(land(d))}</span>` : ''}</div>
-      <details><summary class="mute" style="cursor:pointer">Kategorien, Projekte, Start/Ende</summary><div style="display:grid;gap:6px;margin-top:6px">
+      <details><summary class="mute" style="cursor:pointer">Kategorien, Vibes, Start/Ende</summary><div style="display:grid;gap:6px;margin-top:6px">
         <div class="row">${CATS.map(x => `<button type="button" class="chip" data-tog="${esc(id)}" data-c="${esc(x)}" aria-pressed="${(c.cats || []).includes(x)}">${esc(x)}</button>`).join('')}</div>
-        ${pl.length ? `<div class="row"><span class="mute">Projekte</span>${projChips('chop', id, c.projects)}</div>` : ''}
+        ${pl.length ? `<div class="row"><span class="mute">Vibes</span>${projChips('chop', id, c.projects)}</div>` : ''}
         <div class="row"><span class="mute">Start</span><button type="button" data-edit="${esc(id)}" data-k="a" data-d="-0.5">−0,5</button><button type="button" data-edit="${esc(id)}" data-k="a" data-d="0.5">+0,5</button><span class="mute">Ende</span><button type="button" data-edit="${esc(id)}" data-k="b" data-d="-0.5">−0,5</button><button type="button" data-edit="${esc(id)}" data-k="b" data-d="0.5">+0,5</button><button type="button" data-delchop="${esc(id)}">Entfernen</button></div>
       </div></details>
       ${(c.cats || []).length ? `<div class="row">${c.cats.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>` : ''}${c.note ? `<div class="mute">${esc(c.note)}</div>` : ''}</div>`).join('')
-    : `<div class="empty"><b>${ui.proj ? 'Noch keine Motive in diesem Projekt' : 'Noch keine Motive'}</b>Im Player bei einer Stelle auf ☆ klicken, dann ist sie mit Instrument und Tonart gemerkt.</div>`;
+    : `<div class="empty"><b>${ui.proj ? 'Noch keine Motive in diesem Vibe' : 'Noch keine Motive'}</b>Im Player bei einer Stelle auf ☆ klicken, dann ist sie mit Instrument und Tonart gemerkt.</div>`;
 }
 
 /* ---------- SEEDS / QUELLEN / PROFIL ---------- */
@@ -506,7 +506,7 @@ function renderStage() {
   $('bCol').setAttribute('aria-pressed', !!it.crate); $('bCol').textContent = it.crate ? '★ In Sammlung' : 'In Sammlung';
   const pl = liveProjects();
   $('projRow').hidden = !(it.crate && pl.length);
-  $('projRow').innerHTML = `<span class="mute">Projekte</span>${projChips('track', d.id, it.projects)}`;
+  $('projRow').innerHTML = `<span class="mute">Vibes</span>${projChips('track', d.id, it.projects)}`;
   $('spots').hidden = !st.length; $('spots').innerHTML = st.slice(0, 3).map((x, i) => spotLine(d, x, i)).join('') + (st.length > 3 ? `<div class="mute">+ ${st.length - 3} weitere unter „Mehr“</div>` : '');
   $('spotsAll').hidden = st.length <= 3; $('spotsAll').innerHTML = st.slice(3).map((x, i) => spotLine(d, x, i + 3)).join('');
   $('nWhy').innerHTML = [d.why ? linkTs(d.why + (/[.!?]$/.test(d.why) ? '' : '.')) : '', d.start ? 'Hör ab ' + linkTs(typeof d.start === 'number' ? fmt(d.start) : d.start) + (d.startNote ? ': ' + linkTs(d.startNote) : '') + '.' : ''].filter(Boolean).join(' ');
@@ -597,18 +597,20 @@ document.addEventListener('change', e => {
 ['cInst', 'cKey', 'cCat', 'cLand'].forEach(i => $(i).addEventListener('change', renderCollection));
 $('cProj').addEventListener('change', () => { ui.proj = $('cProj').value; saveUi(); render(); });
 $('newProj').onclick = () => openProjDialog();
+const VIBE_IDEEN = ['Late Night', 'Regen', 'Nebel', 'Dunkel & warm', 'Schwebend', 'Sonntagmorgen', 'Wehmut', 'Staub & Vinyl'];
 function openProjDialog(id) {
   const old = id ? state.projects[id].name : '';
   const wrap = document.createElement('div'); wrap.className = 'card'; wrap.style.marginBottom = '10px';
-  wrap.innerHTML = `<label class="mute">${id ? 'Projekt umbenennen' : 'Neues Projekt'}<input id="projName" value="${esc(old)}" placeholder="z. B. Lo-Fi Tape 1" style="width:100%" autocomplete="off"></label><div class="row"><button type="button" class="prim" id="projOk">Speichern</button><button type="button" id="projNo">Abbrechen</button></div>`;
+  wrap.innerHTML = `<label class="mute">${id ? 'Vibe umbenennen' : 'Neuer Vibe'}<input id="projName" value="${esc(old)}" placeholder="z. B. Late Night, Regen, Nebel" style="width:100%" autocomplete="off"></label>${id ? '' : '<div class="row">' + VIBE_IDEEN.map(v => `<button type="button" class="chip vibeIdee">${esc(v)}</button>`).join('') + '</div>'}<div class="row"><button type="button" class="prim" id="projOk">Speichern</button><button type="button" id="projNo">Abbrechen</button></div>`;
+  wrap.querySelectorAll('.vibeIdee').forEach(b => b.onclick = () => { $('projName').value = b.textContent; $('projName').focus(); });
   $('colList').before(wrap); $('projName').focus();
   const close = () => wrap.remove();
   $('projNo').onclick = close;
-  const ok = () => { const name = $('projName').value.trim(); if (!name) return; if (id) state.projects[id] = {...state.projects[id], name, updatedAt: now()}; else { const nid = 'p' + Date.now().toString(36); state.projects[nid] = {name, addedAt: now(), updatedAt: now()}; ui.proj = nid; saveUi(); } close(); queueSave(); render(); toast(id ? 'Umbenannt' : 'Projekt angelegt: ' + name); };
+  const ok = () => { const name = $('projName').value.trim(); if (!name) return; if (id) state.projects[id] = {...state.projects[id], name, updatedAt: now()}; else { const nid = 'p' + Date.now().toString(36); state.projects[nid] = {name, addedAt: now(), updatedAt: now()}; ui.proj = nid; saveUi(); } close(); queueSave(); render(); toast(id ? 'Umbenannt' : 'Vibe angelegt: ' + name); };
   $('projOk').onclick = ok; $('projName').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
 }
 $('renProj').onclick = () => ui.proj && openProjDialog(ui.proj);
-$('delProj').onclick = () => { if (!ui.proj) return; const id = ui.proj, name = state.projects[id].name; state.projects[id] = {...state.projects[id], deleted: true, updatedAt: now()}; ui.proj = ''; saveUi(); queueSave(); render(); toast('Projekt „' + name + '“ gelöscht. Die Tracks und Motive bleiben in der Sammlung.'); };
+$('delProj').onclick = () => { if (!ui.proj) return; const id = ui.proj, name = state.projects[id].name; state.projects[id] = {...state.projects[id], deleted: true, updatedAt: now()}; ui.proj = ''; saveUi(); queueSave(); render(); toast('Vibe „' + name + '“ gelöscht. Die Tracks und Motive bleiben in der Sammlung.'); };
 $('bCol').onclick = () => { if (!cur) return; const it = item(cur); setItem(cur, it.crate ? {crate: false} : {crate: true, status: it.status || 'idee', projects: it.projects || (ui.proj ? [ui.proj] : [])}); };
 $('status').onchange = e => cur && setItem(cur, {status: e.target.value});
 $('note').onchange = e => cur && setItem(cur, {note: e.target.value});
