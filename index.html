@@ -196,6 +196,7 @@ dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
         <button data-f="treffer" aria-pressed="false" type="button">Volltreffer</button>
         <button data-f="ueberraschung" aria-pressed="false" type="button">Überraschungen</button>
         <button data-f="bewertet" aria-pressed="false" type="button">Bewertet</button>
+        <button data-f="best" aria-pressed="false" type="button">Beste zuerst</button>
       </div>
       <div class="row" style="margin-bottom:12px"><select id="fInst" aria-label="Instrument" style="flex:1 1 140px"></select><select id="fKey" aria-label="Tonart" style="flex:1 1 140px"></select><select id="fLand" aria-label="Land" style="flex:1 1 140px"></select><label class="mute" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fDl" style="width:auto"> nur drumless</label></div>
       <div class="list" id="digList"></div>
@@ -363,6 +364,7 @@ function stMatch(d) {
 }
 function visible() {
   const l = sorted().filter(stMatch);
+  if (filter === 'best') return l.filter(d => !item(d.id).rating).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
   if (filter === 'neu') return l.filter(d => !item(d.id).rating);
   if (filter === 'bewertet') return l.filter(d => item(d.id).rating);
   if (filter === 'treffer' || filter === 'ueberraschung') return l.filter(d => d.kind === filter);
@@ -373,7 +375,7 @@ function row(d) {
   const r = it.rating ? `<span class="dot ${esc(it.rating)}">${{treffer:'Treffer',vielleicht:'Vielleicht',nope:'Nope'}[it.rating] || ''}</span>` : '';
   return `<button type="button" class="item r-${esc(it.rating || 'none')}${cur === d.id ? ' cur' : ''}" data-id="${esc(d.id)}">
     <span><b>${esc(d.title)}</b><span class="mute">${[d.artist, d.year, d.country].filter(Boolean).map(esc).join(' · ')}</span></span>
-    <span class="pills">${r}${d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : ''}${it.crate ? '<span class="pill mine">Crate</span>' : ''}</span></button>`;
+    <span class="pills">${d.score != null ? `<span class="pill" title="Passt-Score aus deinem Geschmacksmodell">${esc(d.score)} %</span>` : ''}${r}${d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : ''}${it.crate ? '<span class="pill mine">Crate</span>' : ''}</span></button>`;
 }
 function fillFilters() {
   const inst = new Set(), keep = [$('fInst').value, $('fKey').value, $('fLand').value];
@@ -470,7 +472,7 @@ function renderStage() {
   $('nMeta').textContent = [d.artist, d.year, d.country, d.genre].filter(Boolean).join(' · ');
   $('nPills').innerHTML = (d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : '') + (d.clearance ? `<span class="pill c-${esc(d.clearance)}">${esc(CLR[d.clearance] || d.clearance)}</span>` : '');
   $('nWhy').innerHTML = [d.why ? linkTs(d.why + (/[.!?]$/.test(d.why) ? '' : '.')) : '', d.start ? 'Hör ab ' + linkTs(typeof d.start === 'number' ? fmt(d.start) : d.start) + (d.startNote ? ': ' + linkTs(d.startNote) : '') + '.' : ''].filter(Boolean).join(' ');
-  $('nClr').textContent = d.clearanceNote || '';
+  $('nClr').textContent = (d.score != null ? 'Passt-Score ' + d.score + ' %' + (d.score_grund ? ' (' + d.score_grund + ')' : '') + '. ' : '') + (d.clearanceNote || '');
   const a = d.analyse;
   $('nAna').hidden = !a;
   const st = (a && a.stellen) || [];
