@@ -187,6 +187,7 @@ dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
         <button data-f="ueberraschung" aria-pressed="false" type="button">Überraschungen</button>
         <button data-f="bewertet" aria-pressed="false" type="button">Bewertet</button>
       </div>
+      <div class="row" style="margin-bottom:12px"><select id="fInst" aria-label="Instrument" style="flex:1 1 140px"></select><select id="fKey" aria-label="Tonart" style="flex:1 1 140px"></select><label class="mute" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fDl" style="width:auto"> nur drumless</label></div>
       <div class="list" id="digList"></div>
     </div>
     <div id="vCrate" hidden>
@@ -331,8 +332,16 @@ addEventListener('hashchange', route);
 
 /* ---------- lists ---------- */
 function sorted() { return digs.slice().sort((a, b) => (b.batch || '').localeCompare(a.batch || '') || (a.order ?? 0) - (b.order ?? 0)); }
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const semi = k => NOTES.indexOf(String(k).split(' ')[0]);
+function stMatch(d) {
+  const inst = $('fInst').value, k = $('fKey').value, dl = $('fDl').checked;
+  if (!inst && !k && !dl) return true;
+  const st = (d.analyse && d.analyse.stellen) || [];
+  return st.some(x => (!inst || x.instrument === inst) && (!dl || x.drumless) && (!k || (x.tonart.split(' ')[1] === k.split(' ')[1] && Math.min((semi(x.tonart) - semi(k) + 12) % 12, (semi(k) - semi(x.tonart) + 12) % 12) <= 2)));
+}
 function visible() {
-  const l = sorted();
+  const l = sorted().filter(stMatch);
   if (filter === 'neu') return l.filter(d => !item(d.id).rating);
   if (filter === 'bewertet') return l.filter(d => item(d.id).rating);
   if (filter === 'treffer' || filter === 'ueberraschung') return l.filter(d => d.kind === filter);
@@ -345,7 +354,15 @@ function row(d) {
     <span><b>${esc(d.title)}</b><span class="mute">${[d.artist, d.year, d.country].filter(Boolean).map(esc).join(' · ')}</span></span>
     <span class="pills">${r}${d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : ''}${it.crate ? '<span class="pill mine">Crate</span>' : ''}</span></button>`;
 }
+function fillFilters() {
+  const inst = new Set(), keep = [$('fInst').value, $('fKey').value];
+  digs.forEach(d => ((d.analyse && d.analyse.stellen) || []).forEach(x => inst.add(x.instrument)));
+  $('fInst').innerHTML = '<option value="">Alle Instrumente</option>' + [...inst].sort().map(x => `<option>${esc(x)}</option>`).join('');
+  $('fKey').innerHTML = '<option value="">Alle Tonarten (±2)</option>' + ['Moll', 'Dur'].flatMap(m => NOTES.map(n => `<option>${n} ${m}</option>`)).join('');
+  $('fInst').value = keep[0]; $('fKey').value = keep[1];
+}
 function render() {
+  fillFilters();
   $('sNew').textContent = digs.filter(d => !item(d.id).rating).length;
   $('sHits').textContent = digs.filter(d => item(d.id).rating === 'treffer').length;
   $('sCrate').textContent = digs.filter(d => item(d.id).crate).length;
@@ -410,7 +427,8 @@ function renderStage() {
   $('nClr').textContent = d.clearanceNote || '';
   const a = d.analyse;
   $('nAna').hidden = !a;
-  if (a) $('nAna').innerHTML = 'Analyse: Drums ' + esc(Math.round((a.drum_anteil || 0) * 100)) + ' % · Dichte ' + esc(a.dichte) + '/s · ' + esc(a.tonart || '') + (a.drumless_stellen && a.drumless_stellen.length ? ' · <b>Drumless: ' + a.drumless_stellen.map(esc).join(', ') + '</b>' : '') + (a.ruhige_stellen && a.ruhige_stellen.length ? ' · Ruhig: ' + a.ruhige_stellen.map(esc).join(', ') : '');
+  const st = (a && a.stellen) || [];
+  if (a) $('nAna').innerHTML = (a.instrumente && Object.keys(a.instrumente).length ? 'Instrumente: ' + Object.entries(a.instrumente).map(([k, v]) => esc(k) + ' ' + Math.round(v * 100) + ' %').join(', ') + '<br>' : '') + (st.length ? st.slice(0, 5).map(x => (x.drumless ? '<b>' : '') + esc(x.instrument) + ' · ' + esc(x.von) + '–' + esc(x.bis) + ' · ' + esc(x.tonart) + (x.drumless ? ' · drumless</b>' : ' · leise Drums')).join('<br>') + '<br>' : '') + 'Analyse: Drums ' + esc(Math.round((a.drum_anteil || 0) * 100)) + ' % · Dichte ' + esc(a.dichte) + '/s · ' + esc(a.tonart || '') + (a.drumless_stellen && a.drumless_stellen.length ? ' · <b>Drumless: ' + a.drumless_stellen.map(esc).join(', ') + '</b>' : '') + (a.ruhige_stellen && a.ruhige_stellen.length ? ' · Ruhig: ' + a.ruhige_stellen.map(esc).join(', ') : '');
   $('ytLink').href = ytWatch(d);
   document.querySelectorAll('.rate [data-r]').forEach(b => b.setAttribute('aria-pressed', it.rating === b.dataset.r));
   $('bCrate').setAttribute('aria-pressed', !!it.crate); $('bCrate').textContent = it.crate ? 'In der Crate' : 'In die Crate';
@@ -438,6 +456,7 @@ document.addEventListener('click', e => {
   const vt = e.target.closest('[data-vote]'); if (vt) { const id = vt.closest('[data-src]').dataset.src; const old = state.sourceVotes[id]?.vote; state.sourceVotes[id] = {vote: old === vt.dataset.vote ? null : vt.dataset.vote, updatedAt: now()}; queueSave(); renderSources(); return; }
   const del = e.target.closest('[data-del]'); if (del) { state.seeds[del.dataset.del] = {...state.seeds[del.dataset.del], deleted: true, updatedAt: now()}; queueSave(); render(); return; }
 });
+['fInst','fKey','fDl'].forEach(i => $(i).addEventListener('change', render));
 $('bCrate').onclick = () => { if (!cur) return; const it = item(cur); setItem(cur, it.crate ? {crate: false} : {crate: true, status: it.status || 'idee'}); };
 $('status').onchange = e => cur && setItem(cur, {status: e.target.value});
 $('note').onchange = e => cur && setItem(cur, {note: e.target.value});
