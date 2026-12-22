@@ -12,241 +12,233 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.15;margin:0}
 a{color:inherit}
 button,select,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+button{cursor:pointer;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,textarea,select{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px}
-textarea{min-height:64px;resize:vertical}
-.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--line);white-space:nowrap}
+input,textarea,select{font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
+textarea{width:100%;min-height:56px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mute{color:var(--mute);font-size:14px}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--line);white-space:nowrap}
 .k-treffer{background:var(--deep);color:var(--on)}
 .k-ueberraschung{background:var(--acc);color:#fff}
-.c-niedrig{background:var(--mint);color:#0f3d3e}
-.c-mittel{background:var(--warn);color:#3a2700}
-.c-hoch{background:#ffd3c8;color:#8a1d05}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.mute{color:var(--mute);font-size:14px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-/* header */
-header{background:var(--deep);color:var(--on)}
-header .in{max-width:1400px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
-header h1{font-size:26px;font-weight:800;margin-right:auto}
-.stats{display:flex;gap:18px;font-size:13px;color:var(--soft)}
-.stats b{font:800 20px/1 Archivo,sans-serif;color:var(--on);margin-right:4px}
-.stats .hot b{color:var(--acc)}
-header button{background:transparent;color:var(--on);border-color:#3c6c6c}
-#sync{font-size:13px;color:var(--soft);min-width:110px}
-
-/* layout */
-.app{max-width:1400px;margin:0 auto;padding:20px;display:grid;gap:20px}
-@media(min-width:960px){.app{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.stage{position:sticky;top:16px}}
-
-/* stage */
-.stage{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.screen{aspect-ratio:16/9;background:#06100f;position:relative}
-.screen>div,.screen iframe{position:absolute;inset:0;width:100%;height:100%}
-.idle{display:grid;place-items:center;color:var(--soft);text-align:center;padding:20px}
-.idle b{display:block;font:800 22px Archivo,sans-serif;color:var(--on);margin-bottom:6px}
-.err{position:absolute;inset:0;display:grid;place-items:center;background:#06100fee;color:var(--on);text-align:center;padding:20px}
-.err a{display:inline-flex;align-items:center;margin-top:10px;background:var(--acc);color:#fff;border-radius:10px;padding:10px 16px;text-decoration:none;font-weight:600}
-.panel{padding:16px 18px 18px;display:grid;gap:14px}
-.now h2{font-size:24px}
-.now .meta{margin-top:4px}
-.ctrl button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.loopinfo{font-size:13px;color:var(--mute)}
-.rate button[aria-pressed=true]{font-weight:600}
-.rate .rt[aria-pressed=true]{background:var(--deep);color:var(--on);border-color:var(--deep)}
-.rate .rv[aria-pressed=true]{background:var(--warn);color:#3a2700;border-color:var(--warn)}
-.rate .rn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tags button{min-height:36px;font-size:14px;border-radius:99px;padding:0 12px}
-.tags button[aria-pressed=true]{background:var(--mint);color:#0f3d3e;border-color:var(--mint)}
-.crate[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
-.why{margin:0}
-.ana{margin:0;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.ana b{color:var(--acc)}
-.ts{min-height:28px;padding:0 8px;border-radius:6px;font:inherit;font-size:14px;font-weight:600;color:var(--acc);background:transparent;border:1px solid var(--acc);margin:2px 0}
-.ts:hover{background:var(--acc);color:#fff}
-.star{min-height:32px;min-width:32px;padding:0;border:0;background:transparent;font-size:20px;color:var(--acc);line-height:1;vertical-align:middle}
-.star.on{color:var(--acc)}
-.nudge button{min-height:36px;min-width:40px;padding:0 10px}
-.edit button{min-height:32px;padding:0 10px;font-size:14px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on);padding:10px 18px;border-radius:10px;z-index:9;font-weight:600}
-.keys{font-size:12px;color:var(--mute)}
-.keys kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit}
-
-/* side */
-nav{display:flex;gap:4px;border-bottom:2px solid var(--line);overflow-x:auto;margin-bottom:14px}
-nav a{text-decoration:none;padding:10px 16px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px;flex:none}
-nav a.on{color:var(--ink);border-color:var(--acc)}
-.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.filters button{min-height:36px;font-size:14px;border-radius:99px}
-.filters button[aria-pressed=true]{background:var(--deep);color:var(--on);border-color:var(--deep)}
-.list{display:grid;gap:8px}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left;width:100%}
-.item.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-.item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .pills{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-.item.r-nope{opacity:.55}
-.dot{font-size:12px;font-weight:700;color:var(--mute)}
-.dot.treffer{color:var(--deep)}:root .dot.treffer{color:light-dark(#0f3d3e,#bfe8d6)}
-.dot.vielleicht{color:#b07800}
-.empty{border:2px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--mute)}
-.empty b{display:block;color:var(--ink);font:800 20px Archivo,sans-serif;margin-bottom:4px}
-.grp{font-size:18px;margin:16px 0 6px}
-.src{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
-.src h3{font-size:17px}
-.src .vote button{min-height:36px;font-size:14px}
-.src .vote button[aria-pressed=true]{background:var(--deep);color:var(--on);border-color:var(--deep)}
-.src .vote .no[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.src.v-nein{opacity:.55}
-.mine{background:var(--acc);color:#fff}
-.open{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:var(--deep);color:var(--on);text-decoration:none;font-size:14px;font-weight:600}
-form.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;margin-bottom:14px}
-form.box label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.c-niedrig{background:var(--mint);color:#0f3d3e}.c-mittel{background:var(--warn);color:#3a2700}.c-hoch{background:#ffd3c8;color:#8a1d05}
+.hot{background:var(--acc);color:#fff}
+.chip{min-height:32px;font-size:13px;border-radius:99px;padding:0 11px}
+.chip[aria-pressed=true]{background:var(--mint);color:#0f3d3e;border-color:var(--mint)}
+.seg button[aria-pressed=true]{background:var(--deep);color:var(--on);border-color:var(--deep)}
 .prim{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
-.seed{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
-
-/* settings */
-dialog{border:0;border-radius:18px;padding:0;max-width:520px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
-dialog::backdrop{background:#000a}
-dialog form{padding:22px;display:grid;gap:12px}
-dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
-.banner{max-width:1400px;margin:16px auto 0;padding:0 20px}
-.banner div{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--warn);border-radius:12px;padding:12px 16px}
+.ts{min-height:28px;padding:0 8px;border-radius:6px;font-size:14px;font-weight:600;color:var(--acc);background:transparent;border:1px solid var(--acc)}
+.ts:hover{background:var(--acc);color:#fff}
+.star{min-height:30px;min-width:30px;padding:0;border:0;background:transparent;font-size:20px;color:var(--acc);line-height:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on);padding:10px 18px;border-radius:10px;z-index:20;font-weight:600}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font:800 19px Archivo,sans-serif;margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header><div class="in">
-  <h1>Sample-Scout</h1>
-  <div class="stats">
-    <span class="hot"><b id="sNew">0</b>neu</span>
-    <span><b id="sHits">0</b>Treffer</span>
-    <span><b id="sCrate">0</b>Crate</span>
+
+<style>
+header{background:var(--deep);color:var(--on)}
+header .in{max-width:1400px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header h1{font-size:24px;font-weight:800;margin-right:auto}
+.stats{display:flex;gap:16px;font-size:13px;color:var(--soft)}
+.stats b{font:800 19px/1 Archivo,sans-serif;color:var(--on);margin-right:4px}
+.stats .new b{color:var(--acc)}
+header button{background:transparent;color:var(--on);border-color:#3c6c6c}
+#sync{font-size:13px;color:var(--soft)}
+nav{max-width:1400px;margin:0 auto;padding:0 20px;display:flex;gap:2px;overflow-x:auto}
+nav a{text-decoration:none;padding:10px 16px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent;flex:none}
+nav a.on{color:var(--on);border-color:var(--acc)}
+.banner{max-width:1400px;margin:12px auto 0;padding:0 20px}
+.banner div{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--warn);border-radius:12px;padding:10px 14px}
+</style>
+<header>
+  <div class="in">
+    <h1>Sample-Scout</h1>
+    <div class="stats"><span class="new"><b id="sNew">0</b>neu</span><span><b id="sHits">0</b>Treffer</span><span><b id="sMot">0</b>Motive</span></div>
+    <span id="sync">Nicht verbunden</span>
+    <button id="reload" type="button">Neu laden</button>
+    <button id="openSet" type="button">Einstellungen</button>
   </div>
-  <span id="sync">Nicht verbunden</span>
-  <button id="reload" type="button">Neu laden</button>
-  <button id="openSet" type="button">Einstellungen</button>
-</div></header>
+  <nav>
+    <a href="#dig" id="t-dig">Dig</a>
+    <a href="#sammlung" id="t-sammlung">Sammlung</a>
+    <a href="#seeds" id="t-seeds">Seeds</a>
+    <a href="#quellen" id="t-quellen">Quellen</a>
+    <a href="#profil" id="t-profil">Profil</a>
+  </nav>
+</header>
 <div class="banner" id="banner" hidden><div id="bannerText"></div></div>
 
-<div class="app">
-  <section class="stage" aria-label="Player">
-    <div class="screen" id="screen">
-      <div class="idle" id="idle"><div><b>Noch nichts ausgewählt</b>Wähl rechts einen Vorschlag aus.</div></div>
+<style>
+.app{max-width:1400px;margin:0 auto;padding:16px 20px 40px;display:grid;gap:18px}
+.app.split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+.app.split .stage{position:sticky;top:12px}
+@media(max-width:959px){.app.split{grid-template-columns:minmax(0,1fr)}.app.split .stage{position:sticky;top:0;z-index:5}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.screen{aspect-ratio:16/9;background:#06100f;position:relative}
+@media(max-width:959px){.screen{aspect-ratio:auto;height:22vh}}
+.screen>div,.screen iframe{position:absolute;inset:0;width:100%;height:100%}
+.idle{display:grid;place-items:center;color:var(--soft);text-align:center;padding:16px}
+.idle b{display:block;font:800 20px Archivo,sans-serif;color:var(--on);margin-bottom:4px}
+.err{position:absolute;inset:0;display:grid;place-items:center;background:#06100fee;color:var(--on);text-align:center;padding:16px}
+.err a{display:inline-flex;margin-top:10px;background:var(--acc);color:#fff;border-radius:10px;padding:8px 14px;text-decoration:none;font-weight:600}
+.panel{padding:12px 16px 14px;display:grid;gap:10px}
+.ctrl button{min-width:44px}
+.ctrl .on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ctrl select{padding:6px 8px}
+.head h2{font-size:21px}
+.rate .rt[aria-pressed=true]{background:var(--deep);color:var(--on);border-color:var(--deep)}
+.rate .rv[aria-pressed=true]{background:var(--warn);color:#3a2700;border-color:var(--warn)}
+.rate .rn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rate .col[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.spots{display:grid;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.spots .dl{font-weight:600}
+details.more{border-top:1px solid var(--line);padding-top:8px}
+details.more summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
+details.more[open]{display:grid;gap:10px}
+.keys{font-size:12px;color:var(--mute)}
+.keys kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
+@media(max-width:959px){.panel{max-height:30vh;overflow:auto;padding:8px 12px}.panel .head h2{font-size:17px}.ctrl button{min-width:38px;min-height:36px;padding:0 8px}}
+</style>
+<main class="app split" id="app">
+  <section class="stage" id="stage" aria-label="Player">
+    <div class="screen">
+      <div class="idle" id="idle"><div><b>Noch nichts ausgewählt</b>Wähl einen Track aus der Liste.</div></div>
       <div id="yt"></div>
-      <div class="err" id="err" hidden><div><div id="errText">Dieses Video darf nicht eingebettet abgespielt werden.</div><a id="errLink" href="https://www.youtube.com" target="_blank" rel="noopener">Auf YouTube öffnen</a></div></div>
+      <div class="err" id="err" hidden><div><div id="errText"></div><a id="errLink" href="https://www.youtube.com" target="_blank" rel="noopener">Auf YouTube öffnen</a></div></div>
     </div>
     <div class="panel" id="panel" hidden>
-      <div class="now">
+      <div class="row ctrl">
+        <button id="bPrev" type="button" title="Vorheriger (P)">◀︎</button>
+        <button id="bBack" type="button" title="−5 s (←)">−5</button>
+        <button id="bPlay" type="button" title="Play/Pause (Leertaste)">Play</button>
+        <button id="bFwd" type="button" title="+5 s (→)">+5</button>
+        <button id="bNext" type="button" title="Nächster (N)">▶︎</button>
+        <select id="speed" aria-label="Tempo" title="Abspieltempo"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+        <button id="bA" type="button" title="Loop-Start (A)">A</button>
+        <button id="bB" type="button" title="Loop-Ende (B)">B</button>
+        <button id="bLoop" type="button" title="Loop an/aus (L)">Loop</button>
+        <span class="mute" id="loopInfo"></span>
+      </div>
+      <div class="head">
         <div class="row" style="justify-content:space-between;align-items:flex-start"><h2 id="nTitle"></h2><div class="row" id="nPills"></div></div>
-        <div class="meta mute" id="nMeta"></div>
-      </div>
-      <p class="why" id="nWhy"></p>
-      <div class="row ctrl">
-        <button id="bPrev" type="button" aria-label="Vorheriger">Zurück</button>
-        <button id="bBack" type="button">−5 s</button>
-        <button id="bPlay" type="button">Play</button>
-        <button id="bFwd" type="button">+5 s</button>
-        <button id="bNext" type="button" aria-label="Nächster">Weiter</button>
-      </div>
-      <div class="row ctrl">
-        <button id="bA" type="button">Loop-Start</button>
-        <button id="bB" type="button">Loop-Ende</button>
-        <button id="bLoop" type="button">Loop</button>
-        <button id="bJump" type="button">Zur Empfehlung</button>
-        <span class="loopinfo" id="loopInfo">Kein Loop gesetzt</span>
-      </div>
-      <div class="row ctrl nudge">
-        <span class="mute">Start</span><button type="button" data-nudge="a" data-d="-0.25">−</button><button type="button" data-nudge="a" data-d="0.25">+</button>
-        <span class="mute">Ende</span><button type="button" data-nudge="b" data-d="-0.25">−</button><button type="button" data-nudge="b" data-d="0.25">+</button>
-        <button type="button" id="bUpd" class="prim" hidden>Motiv aktualisieren</button>
-      </div>
-      <div class="row"><button id="bChop" type="button" class="prim">Chop merken</button><span class="loopinfo">nimmt den gesetzten Loop, sonst 8 Sekunden ab jetzt</span></div>
-      <div id="chopForm" class="box" hidden style="display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px">
-        <div class="mute" id="chopRange"></div>
-        <div class="row tags" id="chopCats"></div>
-        <input id="chopNote" placeholder="Notiz, z. B. gut für ein Interlude" aria-label="Chop-Notiz" autocomplete="off">
-        <div class="row"><button type="button" class="prim" id="chopSave">Speichern</button><button type="button" id="chopCancel">Abbrechen</button></div>
+        <div class="mute" id="nMeta"></div>
       </div>
       <div class="row rate">
         <button class="rt" data-r="treffer" type="button" aria-pressed="false">Treffer</button>
         <button class="rv" data-r="vielleicht" type="button" aria-pressed="false">Vielleicht</button>
         <button class="rn" data-r="nope" type="button" aria-pressed="false">Nope</button>
-        <button class="crate" id="bCrate" type="button" aria-pressed="false">In die Crate</button>
+        <button class="col" id="bCol" type="button" aria-pressed="false">In Sammlung</button>
+        <label class="mute" style="display:flex;gap:6px;align-items:center;margin-left:auto"><input type="checkbox" id="autoNext"> nach Bewertung weiter</label>
       </div>
-      <div class="row tags" id="tags"></div>
-      <label class="mute" id="statusWrap" hidden>Crate-Status
-        <select id="status"><option value="idee">Idee</option><option value="geflippt">Geflippt</option><option value="fertig">Im fertigen Beat</option></select>
-      </label>
-      <textarea id="note" placeholder="Notiz: Welche Stelle würdest du chopen? Warum (nicht)?" aria-label="Notiz"></textarea>
-      <p class="ana" id="nAna" hidden></p>
-      <p class="mute" id="nClr" style="margin:0"></p>
-      <div class="row" style="justify-content:space-between">
-        <a class="open" id="ytLink" href="https://www.youtube.com" target="_blank" rel="noopener">Auf YouTube öffnen</a>
-        <span class="keys"><kbd>Leertaste</kbd> Play · <kbd>N</kbd>/<kbd>P</kbd> weiter/zurück · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> bewerten · <kbd>A</kbd>/<kbd>B</kbd>/<kbd>L</kbd> Loop</span>
-      </div>
+      <div class="row" id="projRow"></div>
+      <div class="spots" id="spots" hidden></div>
+      <p id="nWhy" style="margin:0;font-size:15px"></p>
+      <details class="more" id="more">
+        <summary>Mehr: alle Stellen, Gründe, Notiz, Feinjustierung</summary>
+        <div class="spots" id="spotsAll" hidden></div>
+        <div class="row" id="tags"></div>
+        <textarea id="note" placeholder="Notiz: Welche Stelle würdest du chopen? Warum (nicht)?" aria-label="Notiz"></textarea>
+        <div class="row ctrl"><span class="mute">Loop fein:</span><span class="mute">Start</span><button type="button" data-nudge="a" data-d="-0.25">−</button><button type="button" data-nudge="a" data-d="0.25">+</button><span class="mute">Ende</span><button type="button" data-nudge="b" data-d="-0.25">−</button><button type="button" data-nudge="b" data-d="0.25">+</button><button type="button" id="bChop">Loop als Motiv merken</button><button type="button" id="bUpd" class="prim" hidden>Motiv aktualisieren</button></div>
+        <div class="row" id="statusRow" hidden><span class="mute">Status</span><select id="status"><option value="idee">Idee</option><option value="geflippt">Geflippt</option><option value="fertig">Im fertigen Beat</option></select></div>
+        <p class="mute" id="nAna" style="margin:0"></p>
+        <p class="mute" id="nClr" style="margin:0"></p>
+        <div class="row" style="justify-content:space-between"><a class="ts" id="ytLink" href="https://www.youtube.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Auf YouTube öffnen</a>
+        <span class="keys"><kbd>Leertaste</kbd> Play · <kbd>N</kbd>/<kbd>P</kbd> weiter/zurück · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> bewerten · <kbd>A</kbd>/<kbd>B</kbd>/<kbd>L</kbd> Loop · <kbd>S</kbd> beste Stelle merken</span></div>
+      </details>
     </div>
   </section>
 
-  <section>
-    <nav>
-      <a href="#digs" id="tDigs">Vorschläge</a>
-      <a href="#crate" id="tCrate">Crate</a>
-      <a href="#chops" id="tChops">Motive</a>
-      <a href="#seeds" id="tSeeds">Seeds</a>
-      <a href="#quellen" id="tSrc">Quellen</a>
-    </nav>
-    <div id="vDigs">
-      <div class="filters" id="filters">
-        <button data-f="neu" aria-pressed="true" type="button">Neu</button>
-        <button data-f="alle" aria-pressed="false" type="button">Alle</button>
-        <button data-f="treffer" aria-pressed="false" type="button">Volltreffer</button>
-        <button data-f="ueberraschung" aria-pressed="false" type="button">Überraschungen</button>
-        <button data-f="bewertet" aria-pressed="false" type="button">Bewertet</button>
-        <button data-f="best" aria-pressed="false" type="button">Beste zuerst</button>
+  <style>
+  .list{display:grid;gap:6px}
+  .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;text-align:left;width:100%;min-height:52px}
+  .item.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+  .item.r-nope{opacity:.5}
+  .item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+  .item .pills{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  .filters{display:grid;gap:8px;margin-bottom:12px}
+  .filters select{flex:1 1 120px}
+  details.round{margin-bottom:10px}
+  details.round>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;font-weight:600}
+  details.round>summary::-webkit-details-marker{display:none}
+  details.round>summary::before{content:'▸';margin-right:6px;color:var(--mute)}
+  details.round[open]>summary::before{content:'▾'}
+  details.round>summary .t{margin-right:auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:grid;gap:6px}
+  .card h3{font-size:16px}
+  .card.r-nein{opacity:.55}
+  .grp{font-size:17px;margin:14px 0 6px}
+  form.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;margin-bottom:14px}
+  form.box label{font-size:14px;font-weight:600;display:grid;gap:4px}
+  .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%}
+  .kpi{display:flex;flex-wrap:wrap;gap:22px}
+  .kpi b{display:block;font:800 30px/1 Archivo,sans-serif}
+  </style>
+  <section id="side">
+    <!-- DIG -->
+    <div id="v-dig">
+      <div class="filters">
+        <div class="row seg" id="digSeg">
+          <button type="button" data-f="neu" aria-pressed="true">Neu</button>
+          <button type="button" data-f="best" aria-pressed="false">Beste zuerst</button>
+          <button type="button" data-f="alle" aria-pressed="false">Alle</button>
+          <button type="button" data-f="bewertet" aria-pressed="false">Bewertet</button>
+        </div>
+        <div class="row"><select id="fInst" aria-label="Instrument"></select><select id="fKey" aria-label="Tonart"></select><select id="fLand" aria-label="Land"></select><label class="mute" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fDl"> nur drumless</label></div>
       </div>
-      <div class="row" style="margin-bottom:12px"><select id="fInst" aria-label="Instrument" style="flex:1 1 140px"></select><select id="fKey" aria-label="Tonart" style="flex:1 1 140px"></select><select id="fLand" aria-label="Land" style="flex:1 1 140px"></select><label class="mute" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fDl" style="width:auto"> nur drumless</label></div>
-      <div class="list" id="digList"></div>
+      <div id="digList"></div>
     </div>
-    <div id="vCrate" hidden>
-      <div class="filters" id="crateFilters">
-        <button data-cf="alle" aria-pressed="true" type="button">Alle</button>
-        <button data-cf="drumless" aria-pressed="false" type="button">Drumless</button>
-        <button data-cf="triphop" aria-pressed="false" type="button">Trip-Hop</button>
+
+    <!-- SAMMLUNG -->
+    <div id="v-sammlung" hidden>
+      <div class="filters">
+        <div class="row seg" id="colSeg">
+          <button type="button" data-v="motive" aria-pressed="true">Motive</button>
+          <button type="button" data-v="tracks" aria-pressed="false">Tracks</button>
+        </div>
+        <div class="row"><select id="cProj" aria-label="Projekt"></select><button type="button" id="newProj">+ Projekt</button><button type="button" id="renProj" hidden>Umbenennen</button><button type="button" id="delProj" hidden>Projekt löschen</button></div>
+        <div class="row" id="motFilters"><select id="cInst" aria-label="Instrument"></select><select id="cKey" aria-label="Passend zu Tonart" title="Gleiche Tonart, ±1 Halbton und Paralleltonart"></select><select id="cCat" aria-label="Kategorie"></select><select id="cLand" aria-label="Land"></select></div>
       </div>
-      <div class="list" id="crateList"></div>
+      <div class="list" id="colList"></div>
     </div>
-    <div id="vChops" hidden>
-      <div class="row" style="margin-bottom:12px"><select id="cCat" aria-label="Kategorie" style="flex:1 1 140px"></select><select id="cInst" aria-label="Instrument" style="flex:1 1 140px"></select><select id="cKey" aria-label="Passend zu Tonart" title="Zeigt gleiche Tonart, ±1 Halbton und die Paralleltonart" style="flex:1 1 140px"></select><select id="cLand" aria-label="Land" style="flex:1 1 140px"></select></div>
-      <div class="list" id="chopList"></div>
-    </div>
-    <div id="vSeeds" hidden>
+
+    <!-- SEEDS -->
+    <div id="v-seeds" hidden>
       <form class="box" id="seedForm">
-        <label>YouTube-Link<input id="fLink" type="url" required placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"></label>
-        <label>Was gefällt dir daran? (optional)<input id="fNote" autocomplete="off" placeholder="z. B. Rhodes-Intro, staubige Drums"></label>
+        <label>YouTube-Link<input id="fLink" type="url" required placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" style="width:100%"></label>
+        <label>Was gefällt dir daran? (optional)<input id="fNote" autocomplete="off" style="width:100%"></label>
         <div><button class="prim" type="submit">Seed hinzufügen</button></div>
       </form>
       <div class="list" id="seedList"></div>
     </div>
-    <div id="vSrc" hidden>
-      <div class="filters" id="srcFilters"></div>
+
+    <!-- QUELLEN -->
+    <div id="v-quellen" hidden>
+      <div class="row seg" id="srcSeg" style="margin-bottom:10px"></div>
       <div id="srcList"></div>
     </div>
-  </section>
-</div>
 
-<dialog id="dlg">
-  <form method="dialog" id="setForm">
+    <!-- PROFIL -->
+    <div id="v-profil" hidden><div id="profil" style="display:grid;gap:16px"></div></div>
+  </section>
+</main>
+
+<dialog id="dlg" style="border:0;border-radius:16px;padding:0;max-width:520px;width:calc(100% - 32px);background:var(--card);color:var(--ink)">
+  <form method="dialog" id="setForm" style="padding:20px;display:grid;gap:12px">
     <h2>Verbindung zu GitHub</h2>
     <p class="mute" style="margin:0">Deine Daten liegen in deinem privaten Repository. Der Token bleibt nur in diesem Browser gespeichert.</p>
-    <label>GitHub-Benutzername<input id="sOwner" autocomplete="off" required></label>
-    <label>Daten-Repository<input id="sRepo" autocomplete="off" required value="sample-scout-data"></label>
-    <label>Token (fine-grained, nur für das Daten-Repo)<input id="sToken" type="password" autocomplete="off" required></label>
+    <label style="display:grid;gap:4px;font-size:14px;font-weight:600">GitHub-Benutzername<input id="sOwner" autocomplete="off" required></label>
+    <label style="display:grid;gap:4px;font-size:14px;font-weight:600">Daten-Repository<input id="sRepo" autocomplete="off" required value="sample-scout-data"></label>
+    <label style="display:grid;gap:4px;font-size:14px;font-weight:600">Token (fine-grained, nur für das Daten-Repo)<input id="sToken" type="password" autocomplete="off"></label>
     <p class="mute" id="setMsg" style="margin:0"></p>
-    <div class="row"><button class="prim" id="setSave" type="submit">Verbinden</button><button type="button" id="setCancel">Abbrechen</button><button type="button" id="setForget">Token löschen</button></div>
+    <div class="row"><button class="prim" type="submit">Verbinden</button><button type="button" id="setCancel">Abbrechen</button><button type="button" id="setForget">Token löschen</button></div>
   </form>
 </dialog>
 
@@ -256,18 +248,39 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now = () => new Date().toISOString();
 const TAGS = ['Drumless-Kandidat','Trip-Hop-Kandidat','Ruhige Stelle','Melodie','Akkorde','Vibe','Textur/Sound','Drums','Vocals','Bassline','zu bekannt','zu clean','zu busy','zu funkig','Tempo passt nicht'];
-const KIND = {treffer:'Volltreffer', ueberraschung:'Überraschung'};
-const CLR = {niedrig:'Clearance entspannt', mittel:'Clearance mittel', hoch:'Clearance heikel'};
-const LS = {cfg:'scout-cfg', cache:'scout-cache'};
-const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-
-let cfg = ls.get(LS.cfg) || {};
-let digs = [], sources = [], state = {v:1, items:{}, seeds:{}, sourceVotes:{}, chops:{}};
 const CATS = ['Drumless','Trip-Hop','Interlude','Intro','Outro','Loop','Piano-Chop','Melodie','Akkorde','Textur'];
 const INSTS = ['Piano','E-Piano','Sax','Flöte','Trompete','Posaune','Klarinette','Streicher','Vibrafon','Gitarre','Harfe','Orgel','Gesang','Synth','Textur','gemischt','Unsortiert'];
-let chopSel = [];
-let filter = 'neu', srcFilter = 'alle', crateFilter = 'alle', cur = null;
-const FOLDERS = {drumless: 'Drumless-Kandidat', triphop: 'Trip-Hop-Kandidat'};
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const KIND = {treffer: 'Volltreffer', ueberraschung: 'Überraschung'};
+const CLR = {niedrig: 'Clearance entspannt', mittel: 'Clearance mittel', hoch: 'Clearance heikel'};
+const RLAB = {treffer: 'Treffer', vielleicht: 'Vielleicht', nope: 'Nope'};
+const LS = {cfg: 'scout-cfg', cache: 'scout-cache', ui: 'scout-ui'};
+const ls = {get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }};
+
+let cfg = ls.get(LS.cfg) || {};
+const ui = Object.assign({filter: 'neu', colView: 'motive', proj: '', autoNext: false, srcFilter: 'alle'}, ls.get(LS.ui) || {});
+const saveUi = () => ls.set(LS.ui, ui);
+let digs = [], sources = [], profile = {}, state = {v: 1, items: {}, seeds: {}, sourceVotes: {}, chops: {}, projects: {}};
+let cur = null, curChop = null;
+
+/* ---------- helpers ---------- */
+const toSec = v => { if (typeof v === 'number') return v; if (!v) return 0; const p = String(v).split(':').map(Number); return p.some(isNaN) ? 0 : p.reduce((a, b) => a * 60 + b, 0); };
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtP = s => { s = Math.max(0, +s || 0); const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + (Number.isInteger(r) ? r : r.toFixed(2).replace(/0$/, '')); };
+const safeUrl = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
+const ytIdFrom = u => { const m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; };
+const ytWatch = d => d.ytId ? `https://www.youtube.com/watch?v=${encodeURIComponent(d.ytId)}${toSec(d.start) ? '&t=' + Math.floor(toSec(d.start)) + 's' : ''}` : 'https://www.youtube.com/results?search_query=' + encodeURIComponent([d.artist, d.title].filter(Boolean).join(' '));
+const land = d => String((d && d.country) || '').split(' (')[0];
+const TS = /(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/g;
+const linkTs = t => esc(t).replace(TS, (m, a, b) => `<button type="button" class="ts" data-a="${a}"${b ? ` data-b="${b}"` : ''}>${m}</button>`);
+function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 1700); }
+function keyFits(k, target) { if (!target) return true; if (!k) return false; const [n1, m1] = String(k).split(' '), [n2, m2] = String(target).split(' '); let i1 = NOTES.indexOf(n1), i2 = NOTES.indexOf(n2); if (i1 < 0 || i2 < 0) return false; if (m1 !== m2) i1 = (i1 + (m1 === 'Moll' ? 3 : 9)) % 12; return Math.min((i1 - i2 + 12) % 12, (i2 - i1 + 12) % 12) <= 1; }
+const item = id => state.items[id] || {};
+const liveChops = () => Object.entries(state.chops || {}).filter(([, c]) => !c.deleted);
+const liveProjects = () => Object.entries(state.projects || {}).filter(([, p]) => !p.deleted).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || ''));
+const spots = d => (d && d.analyse && d.analyse.stellen) || [];
+const isSaved = (d, x) => liveChops().some(([, c]) => c.digId === d.id && Math.abs(c.a - toSec(x.von)) < 1.5);
+const roundName = b => String(b || 'Ohne Runde');
 
 /* ---------- GitHub ---------- */
 const api = p => `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${p}`;
@@ -279,273 +292,337 @@ async function ghGet(path) {
   if (r.status === 404) return {data: null, sha: null};
   if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), {status: r.status});
   const j = await r.json();
-  return {data: JSON.parse(b64d(j.content)), sha: j.sha};
+  let txt = j.content ? b64d(j.content) : '';
+  if (!txt && j.download_url) txt = await (await fetch(j.download_url, {cache: 'no-store'})).text();
+  return {data: txt ? JSON.parse(txt) : null, sha: j.sha};
 }
 async function ghPut(path, data, sha, msg) {
-  const body = {message: msg, content: b64e(JSON.stringify(data, null, 2) + '\n')};
-  if (sha) body.sha = sha;
+  const body = {message: msg, content: b64e(JSON.stringify(data, null, 2) + '\n')}; if (sha) body.sha = sha;
   const r = await fetch(api(path), {method: 'PUT', headers: {...hdr(), 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), {status: r.status});
-  return (await r.json()).content.sha;
 }
+function mergeMap(a = {}, b = {}) { const out = {...a}; for (const [k, v] of Object.entries(b || {})) if (!out[k] || (v.updatedAt || '') > (out[k].updatedAt || '')) out[k] = v; return out; }
+const merge = (a, b) => ({v: 1, items: mergeMap(a?.items, b?.items), seeds: mergeMap(a?.seeds, b?.seeds), sourceVotes: mergeMap(a?.sourceVotes, b?.sourceVotes), chops: mergeMap(a?.chops, b?.chops), projects: mergeMap(a?.projects, b?.projects)});
 
-/* ---------- merge: newest entry per key wins ---------- */
-function mergeMap(a = {}, b = {}) {
-  const out = {...a};
-  for (const [k, v] of Object.entries(b)) if (!out[k] || (v.updatedAt || '') > (out[k].updatedAt || '')) out[k] = v;
-  return out;
-}
-const merge = (a, b) => ({v:1, items: mergeMap(a?.items, b?.items), seeds: mergeMap(a?.seeds, b?.seeds), sourceVotes: mergeMap(a?.sourceVotes, b?.sourceVotes), chops: mergeMap(a?.chops, b?.chops)});
-
-/* ---------- sync ---------- */
 let saveTimer = null, saving = false, dirty = false;
-function setSync(t) { $('sync').textContent = t; }
-function banner(t) { $('banner').hidden = !t; $('bannerText').textContent = t || ''; }
-function cache() { ls.set(LS.cache, {digs, sources, state}); }
+const setSync = t => { $('sync').textContent = t; };
+const banner = t => { $('banner').hidden = !t; $('bannerText').textContent = t || ''; };
+const cache = () => ls.set(LS.cache, {digs, sources, profile, state});
 function queueSave() { dirty = true; cache(); setSync('Ungespeichert …'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 1200); }
 async function save() {
   if (!cfg.token) { setSync('Nur lokal gespeichert'); return; }
   if (saving) { saveTimer = setTimeout(save, 800); return; }
   saving = true; dirty = false; setSync('Speichert …');
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let i = 0; i < 3; i++) {
     try {
-      const remote = await ghGet('state.json');
-      state = merge(remote.data, state);
+      const remote = await ghGet('state.json'); state = merge(remote.data, state);
       await ghPut('state.json', state, remote.sha, 'Bewertungen aktualisiert');
-      setSync('Gespeichert ' + new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}));
-      banner(''); cache(); saving = false; return;
+      setSync('Gespeichert ' + new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})); banner(''); cache(); saving = false; return;
     } catch (e) {
       if (e.status === 409 || e.status === 422) continue;
       saving = false; dirty = true; setSync('Nicht gespeichert');
-      banner(e.status === 401 || e.status === 403 ? 'GitHub lehnt den Token ab. Prüf ihn in den Einstellungen.' : 'Speichern bei GitHub hat nicht geklappt. Deine Änderungen sind lokal gesichert und werden beim nächsten Mal mitgespeichert.');
-      return;
+      banner(e.status === 401 || e.status === 403 ? 'GitHub lehnt den Token ab. Prüf ihn in den Einstellungen.' : 'Speichern bei GitHub hat nicht geklappt. Deine Änderungen sind lokal gesichert.'); return;
     }
   }
   saving = false; dirty = true; setSync('Nicht gespeichert');
 }
 async function load() {
-  if (!cfg.token) { setSync('Nicht verbunden'); banner('Noch nicht mit GitHub verbunden. Öffne die Einstellungen, um deine Daten zu laden.'); return; }
+  if (!cfg.token) { setSync('Nicht verbunden'); banner('Noch nicht mit GitHub verbunden. Öffne die Einstellungen.'); return; }
   setSync('Lädt …');
   try {
-    const [d, s, st] = await Promise.all([ghGet('digs.json'), ghGet('sources.json'), ghGet('state.json')]);
-    digs = Array.isArray(d.data) ? d.data : [];
-    sources = Array.isArray(s.data) ? s.data : [];
+    const [d, s, st, p] = await Promise.all([ghGet('digs.json'), ghGet('sources.json'), ghGet('state.json'), ghGet('profile.json')]);
+    digs = Array.isArray(d.data) ? d.data : []; sources = Array.isArray(s.data) ? s.data : []; profile = p.data || {};
+    const before = JSON.stringify(merge(st.data, {}));
     state = merge(st.data, state);
-    cache(); render(); banner('');
-    setSync('Aktuell');
-    if (dirty || JSON.stringify(st.data ? merge(st.data, {}) : {}) !== JSON.stringify(state)) queueSave();
+    cache(); render(); banner(''); setSync('Aktuell');
+    if (dirty || before !== JSON.stringify(state)) queueSave();
   } catch (e) {
     setSync('Offline');
-    banner(e.status === 401 || e.status === 403 ? 'GitHub lehnt den Token ab. Prüf ihn in den Einstellungen.' : e.status === 404 ? 'Repository nicht gefunden. Prüf Benutzername und Repo-Namen in den Einstellungen.' : 'GitHub ist gerade nicht erreichbar. Du siehst den zuletzt geladenen Stand.');
+    banner(e.status === 401 || e.status === 403 ? 'GitHub lehnt den Token ab. Prüf ihn in den Einstellungen.' : e.status === 404 ? 'Repository nicht gefunden. Prüf die Einstellungen.' : 'GitHub ist gerade nicht erreichbar. Du siehst den zuletzt geladenen Stand.');
   }
 }
 
-/* ---------- helpers ---------- */
-const item = id => state.items[id] || {};
-function setItem(id, patch) { state.items[id] = {...item(id), ...patch, updatedAt: now()}; queueSave(); render(); }
-const toSec = v => { if (typeof v === 'number') return v; if (!v) return 0; const p = String(v).split(':').map(Number); return p.some(isNaN) ? 0 : p.reduce((a, b) => a * 60 + b, 0); };
-const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-const fmtP = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2).replace(/0$/, ''); };
-let curChop = null;
-const ytWatch = d => d.ytId ? `https://www.youtube.com/watch?v=${encodeURIComponent(d.ytId)}${toSec(d.start) ? '&t=' + toSec(d.start) + 's' : ''}` : 'https://www.youtube.com/results?search_query=' + encodeURIComponent([d.artist, d.title].filter(Boolean).join(' '));
-const TS = /(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/g;
-const linkTs = t => esc(t).replace(TS, (m, a, b) => `<button type="button" class="ts" data-a="${a}"${b ? ` data-b="${b}"` : ''}>${m}</button>`);
-function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 1600); }
-function keyFits(k, target) { if (!target) return true; if (!k) return false; const [n1, m1] = String(k).split(' '), [n2, m2] = String(target).split(' '); const N = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']; let i1 = N.indexOf(n1), i2 = N.indexOf(n2); if (i1 < 0 || i2 < 0) return false; if (m1 !== m2) i1 = (i1 + (m1 === 'Moll' ? 3 : 9)) % 12; const dlt = Math.min((i1 - i2 + 12) % 12, (i2 - i1 + 12) % 12); return dlt <= 1; }
-const safeUrl = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
-function ytIdFrom(u) { const m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; }
-
 /* ---------- routing ---------- */
+const VIEWS = ['dig', 'sammlung', 'seeds', 'quellen', 'profil'];
 function route() {
-  const v = (location.hash || '#digs').slice(1);
-  const view = ['digs','crate','chops','seeds','quellen'].includes(v) ? v : 'digs';
-  $('vChops').hidden = view !== 'chops'; $('tChops').className = view === 'chops' ? 'on' : '';
-  $('vDigs').hidden = view !== 'digs'; $('vCrate').hidden = view !== 'crate'; $('vSeeds').hidden = view !== 'seeds'; $('vSrc').hidden = view !== 'quellen';
-  $('tDigs').className = view === 'digs' ? 'on' : ''; $('tCrate').className = view === 'crate' ? 'on' : ''; $('tSeeds').className = view === 'seeds' ? 'on' : ''; $('tSrc').className = view === 'quellen' ? 'on' : '';
+  const v = (location.hash || '#dig').slice(1), view = VIEWS.includes(v) ? v : 'dig';
+  VIEWS.forEach(x => { $('v-' + x).hidden = x !== view; $('t-' + x).className = x === view ? 'on' : ''; });
+  const withPlayer = view === 'dig' || view === 'sammlung';
+  $('stage').hidden = !withPlayer; $('app').classList.toggle('split', withPlayer);
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => { route(); render(); });
 
-/* ---------- lists ---------- */
-function sorted() { return digs.slice().sort((a, b) => (b.batch || '').localeCompare(a.batch || '') || (a.order ?? 0) - (b.order ?? 0)); }
-const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const semi = k => NOTES.indexOf(String(k).split(' ')[0]);
-const land = d => String(d.country || '').split(' (')[0];
+/* ---------- DIG list ---------- */
 function stMatch(d) {
   if ($('fLand').value && land(d) !== $('fLand').value) return false;
   const inst = $('fInst').value, k = $('fKey').value, dl = $('fDl').checked;
   if (!inst && !k && !dl) return true;
-  const st = (d.analyse && d.analyse.stellen) || [];
-  return st.some(x => (!inst || x.instrument === inst) && (!dl || x.drumless) && (!k || (x.tonart.split(' ')[1] === k.split(' ')[1] && Math.min((semi(x.tonart) - semi(k) + 12) % 12, (semi(k) - semi(x.tonart) + 12) % 12) <= 2)));
+  return spots(d).some(x => (!inst || x.instrument === inst) && (!dl || x.drumless) && (!k || keyFits(x.tonart, k)));
 }
-function visible() {
-  const l = sorted().filter(stMatch);
-  if (filter === 'best') return l.filter(d => !item(d.id).rating).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-  if (filter === 'neu') return l.filter(d => !item(d.id).rating);
-  if (filter === 'bewertet') return l.filter(d => item(d.id).rating);
-  if (filter === 'treffer' || filter === 'ueberraschung') return l.filter(d => d.kind === filter);
+function digFiltered() {
+  let l = digs.filter(stMatch);
+  if (ui.filter === 'neu' || ui.filter === 'best') l = l.filter(d => !item(d.id).rating);
+  if (ui.filter === 'bewertet') l = l.filter(d => item(d.id).rating);
   return l;
 }
+const order = l => ui.filter === 'best' ? l.slice().sort((a, b) => (b.score ?? -1) - (a.score ?? -1)) : l.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 function row(d) {
   const it = item(d.id);
-  const r = it.rating ? `<span class="dot ${esc(it.rating)}">${{treffer:'Treffer',vielleicht:'Vielleicht',nope:'Nope'}[it.rating] || ''}</span>` : '';
+  const r = it.rating ? `<span class="pill">${RLAB[it.rating]}</span>` : '';
   return `<button type="button" class="item r-${esc(it.rating || 'none')}${cur === d.id ? ' cur' : ''}" data-id="${esc(d.id)}">
-    <span><b>${esc(d.title)}</b><span class="mute">${[d.artist, d.year, d.country].filter(Boolean).map(esc).join(' · ')}</span></span>
-    <span class="pills">${d.score != null ? `<span class="pill" title="Passt-Score aus deinem Geschmacksmodell">${esc(d.score)} %</span>` : ''}${r}${d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : ''}${it.crate ? '<span class="pill mine">Crate</span>' : ''}</span></button>`;
+    <span><b>${esc(d.title)}</b><span class="mute">${[d.artist, d.year, land(d)].filter(Boolean).map(esc).join(' · ')}</span></span>
+    <span class="pills">${d.score != null ? `<span class="pill" title="Passt-Score">${esc(d.score)} %</span>` : ''}${r}${d.kind === 'ueberraschung' ? '<span class="pill k-ueberraschung">Überr.</span>' : ''}${it.crate ? '<span class="pill hot">★</span>' : ''}</span></button>`;
 }
-function fillFilters() {
-  const inst = new Set(), keep = [$('fInst').value, $('fKey').value, $('fLand').value];
-  $('fLand').innerHTML = '<option value="">Alle Länder</option>' + [...new Set(digs.map(land).filter(Boolean))].sort().map(x => `<option>${esc(x)}</option>`).join('');
-  digs.forEach(d => ((d.analyse && d.analyse.stellen) || []).forEach(x => inst.add(x.instrument)));
+function renderDig() {
+  const l = digFiltered();
+  if (ui.filter === 'best') { $('digList').innerHTML = l.length ? `<div class="list">${order(l).map(row).join('')}</div>` : emptyDig(); return; }
+  const batches = [...new Set(digs.map(d => roundName(d.batch)))].sort().reverse();
+  const groups = batches.map(b => [b, order(l.filter(d => roundName(d.batch) === b))]).filter(([, x]) => x.length);
+  $('digList').innerHTML = groups.length ? groups.map(([b, x], i) => {
+    const all = digs.filter(d => roundName(d.batch) === b), done = all.filter(d => item(d.id).rating).length;
+    return `<details class="round" ${i === 0 || x.some(d => d.id === cur) ? 'open' : ''}><summary><span class="t">${esc(b.replace(/^\d{4}-\d{2}-\d{2}\s*/, '') || b)}</span><span class="mute">${done}/${all.length} bewertet</span></summary><div class="list">${x.map(row).join('')}</div></details>`;
+  }).join('') : emptyDig();
+}
+const emptyDig = () => `<div class="empty"><b>${digs.length ? 'Alles durchgehört' : 'Noch keine Vorschläge'}</b>${digs.length ? 'Schreib Claude „neuer Dig“, dann kommt die nächste Runde.' : 'Sobald Claude die erste Runde abgelegt hat, erscheint sie hier.'}</div>`;
+function fillDigFilters() {
+  const inst = new Set(); digs.forEach(d => spots(d).forEach(x => inst.add(x.instrument)));
+  const keep = [$('fInst').value, $('fKey').value, $('fLand').value];
   $('fInst').innerHTML = '<option value="">Alle Instrumente</option>' + [...inst].sort().map(x => `<option>${esc(x)}</option>`).join('');
-  $('fKey').innerHTML = '<option value="">Alle Tonarten (±2)</option>' + ['Moll', 'Dur'].flatMap(m => NOTES.map(n => `<option>${n} ${m}</option>`)).join('');
+  $('fKey').innerHTML = '<option value="">Alle Tonarten</option>' + ['Moll', 'Dur'].flatMap(m => NOTES.map(n => `<option>${n} ${m}</option>`)).join('');
+  $('fLand').innerHTML = '<option value="">Alle Länder</option>' + [...new Set(digs.map(land).filter(Boolean))].sort().map(x => `<option>${esc(x)}</option>`).join('');
   $('fInst').value = keep[0]; $('fKey').value = keep[1]; $('fLand').value = keep[2];
 }
-function render() {
-  fillFilters();
-  $('sNew').textContent = digs.filter(d => !item(d.id).rating).length;
-  $('sHits').textContent = digs.filter(d => item(d.id).rating === 'treffer').length;
-  $('sCrate').textContent = digs.filter(d => item(d.id).crate).length;
-  const v = visible();
-  $('digList').innerHTML = v.length ? v.map(row).join('') : `<div class="empty"><b>${digs.length ? 'Alles durchgehört' : 'Noch keine Vorschläge'}</b>${digs.length ? 'Schreib Claude „neuer Dig“, dann kommt die nächste Runde.' : 'Sobald Claude die erste Runde abgelegt hat, erscheint sie hier. Tipp: „Neu laden“.'}</div>`;
-  const inFolder = d => crateFilter === 'alle' || (item(d.id).tags || []).includes(FOLDERS[crateFilter]);
-  const c = sorted().filter(d => (item(d.id).crate || (item(d.id).tags || []).some(t => Object.values(FOLDERS).includes(t))) && inFolder(d));
-  $('crateList').innerHTML = c.length ? c.map(row).join('') : `<div class="empty"><b>Die Crate ist leer</b>Leg Funde mit „In die Crate“ hier ab. Mit den Gründen „Drumless-Kandidat“ oder „Trip-Hop-Kandidat“ landen sie automatisch im passenden Ordner.</div>`;
-  const seeds = Object.entries(state.seeds).filter(([, s]) => !s.deleted).sort((a, b) => (b[1].addedAt || '').localeCompare(a[1].addedAt || ''));
-  $('seedList').innerHTML = seeds.length ? seeds.map(([id, s]) => `<div class="seed" data-seed="${esc(id)}"><div><b>${esc(s.title || 'Seed')}</b><div class="mute">${esc(s.note || '')}</div></div>
-      <div class="row">${safeUrl(s.link) ? `<a class="open" href="${esc(s.link)}" target="_blank" rel="noopener">Öffnen</a>` : ''}<button type="button" data-del="${esc(id)}">Entfernen</button></div></div>`).join('')
-    : `<div class="empty"><b>Noch keine Seeds</b>Füg YouTube-Links deiner Lieblings-Samples hinzu, oder schick sie Claude im Chat.</div>`;
-  renderSources(); renderChops(); renderStage();
-}
-function chopInfo(c) {
+
+/* ---------- SAMMLUNG ---------- */
+const inProj = obj => !ui.proj || (obj.projects || []).includes(ui.proj);
+function chopView([id, c]) {
   const d = digs.find(x => x.id === c.digId) || {};
-  const st = ((d.analyse && d.analyse.stellen) || []).find(x => toSec(x.von) <= c.a + 2 && toSec(x.bis) >= c.a - 2);
-  return {d, inst: c.instrument || (st && st.instrument) || '', key: c.tonart || (st && st.tonart) || (d.analyse && d.analyse.tonart) || ''};
+  const st = spots(d).find(x => Math.abs(toSec(x.von) - c.a) <= 2);
+  return {id, c, d, inst: c.instrument || (st && st.instrument) || 'Unsortiert', key: c.tonart || (st && st.tonart) || '', land: land(d)};
 }
-function renderChops() {
-  const all = Object.entries(state.chops || {}).filter(([, c]) => !c.deleted).map(([id, c]) => ({id, ...c, ...chopInfo(c)}));
-  const opt = (sel, label, vals) => { const k = $(sel).value; $(sel).innerHTML = `<option value="">${label}</option>` + [...new Set(vals)].filter(Boolean).sort().map(x => `<option>${esc(x)}</option>`).join(''); $(sel).value = k; };
-  opt('cCat', 'Alle Kategorien', all.flatMap(c => c.cats || []));
-  opt('cInst', 'Alle Instrumente', all.map(c => c.inst));
-  { const k = $('cKey').value; $('cKey').innerHTML = '<option value="">Alle Tonarten</option>' + ['Moll','Dur'].flatMap(m => ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].map(n => `<option>${n} ${m}</option>`)).join(''); $('cKey').value = k; }
-  opt('cLand', 'Alle Länder', all.map(c => land(c.d)));
-  const l = all.filter(c => (!$('cCat').value || (c.cats || []).includes($('cCat').value)) && (!$('cInst').value || c.inst === $('cInst').value) && keyFits(c.key, $('cKey').value) && (!$('cLand').value || land(c.d) === $('cLand').value)).sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || ''));
-  $('chopList').innerHTML = l.length ? l.map(c => `<div class="src" data-chop="${esc(c.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(c.d.artist || '')} – ${esc(c.d.title || '')}</h3><button type="button" class="ts" data-play="${esc(c.id)}">${fmtP(c.a)}–${fmtP(c.b)}</button></div><div class="row">${(c.cats || []).map(x => `<span class="pill mine">${esc(x)}</span>`).join('')}${c.inst ? `<span class="pill">${esc(c.inst)}</span>` : ''}${c.key ? `<span class="pill">${esc(c.key)}</span>` : ''}${land(c.d) ? `<span class="pill">${esc(land(c.d))}</span>` : ''}</div>${c.note ? `<div>${esc(c.note)}</div>` : ''}<div class="row edit"><select data-inst="${esc(c.id)}" aria-label="Instrument" style="width:auto">${[...new Set([c.inst || 'Unsortiert', ...INSTS])].map(x => `<option${x === (c.inst || 'Unsortiert') ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>${CATS.map(x => `<button type="button" data-tog="${esc(c.id)}" data-c="${esc(x)}" aria-pressed="${(c.cats || []).includes(x)}" style="${(c.cats || []).includes(x) ? 'background:var(--mint);color:#0f3d3e;border-color:var(--mint)' : ''}">${esc(x)}</button>`).join('')}</div><div class="row edit"><span class="mute">Start</span><button type="button" data-edit="${esc(c.id)}" data-k="a" data-d="-0.5">−0,5</button><button type="button" data-edit="${esc(c.id)}" data-k="a" data-d="0.5">+0,5</button><span class="mute">Ende</span><button type="button" data-edit="${esc(c.id)}" data-k="b" data-d="-0.5">−0,5</button><button type="button" data-edit="${esc(c.id)}" data-k="b" data-d="0.5">+0,5</button><button type="button" data-delchop="${esc(c.id)}">Entfernen</button></div></div>`).join('')
-    : `<div class="empty"><b>Noch keine Motive</b>Tipp: Im Player bei jeder erkannten Stelle auf ☆ klicken, dann ist sie mit Instrument und Tonart gemerkt. Setz im Player einen Loop und drück „Chop merken“. Hier findest du dann alle Stellen nach Kategorie, Instrument, Tonart und Land.</div>`;
+const projChips = (kind, id, list) => liveProjects().map(([pid, p]) => `<button type="button" class="chip" data-proj="${esc(pid)}" data-kind="${kind}" data-oid="${esc(id)}" aria-pressed="${(list || []).includes(pid)}">${esc(p.name)}</button>`).join('');
+function renderCollection() {
+  // project selector
+  const pl = liveProjects();
+  if (ui.proj && !pl.some(([id]) => id === ui.proj)) ui.proj = '';
+  $('cProj').innerHTML = '<option value="">Alle Projekte</option>' + pl.map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}</option>`).join('');
+  $('cProj').value = ui.proj; $('renProj').hidden = $('delProj').hidden = !ui.proj;
+  document.querySelectorAll('#colSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ui.colView));
+  $('motFilters').hidden = ui.colView !== 'motive';
+  if (ui.colView === 'tracks') {
+    const l = digs.filter(d => item(d.id).crate && inProj(item(d.id)));
+    $('colList').innerHTML = l.length ? l.map(d => { const it = item(d.id); return `<div class="card" data-oid="${esc(d.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(d.artist)} – ${esc(d.title)}</h3><button type="button" class="ts" data-open="${esc(d.id)}">Abspielen</button></div>
+      <div class="row"><span class="mute">Status</span><select data-status="${esc(d.id)}">${['idee', 'geflippt', 'fertig'].map(s => `<option value="${s}"${(it.status || 'idee') === s ? ' selected' : ''}>${{idee: 'Idee', geflippt: 'Geflippt', fertig: 'Im fertigen Beat'}[s]}</option>`).join('')}</select>${it.rating ? `<span class="pill">${RLAB[it.rating]}</span>` : ''}${land(d) ? `<span class="pill">${esc(land(d))}</span>` : ''}</div>
+      ${pl.length ? `<div class="row"><span class="mute">Projekte</span>${projChips('track', d.id, it.projects)}</div>` : ''}${it.note ? `<div class="mute">${esc(it.note)}</div>` : ''}</div>`; }).join('')
+      : `<div class="empty"><b>${ui.proj ? 'Noch nichts in diesem Projekt' : 'Noch keine Tracks gesammelt'}</b>Im Player auf „In Sammlung“ klicken.${ui.proj ? ' Danach hier das Projekt zuordnen.' : ''}</div>`;
+    return;
+  }
+  const all = liveChops().map(chopView);
+  const fill = (sel, label, vals) => { const k = $(sel).value; $(sel).innerHTML = `<option value="">${label}</option>` + [...new Set(vals)].filter(Boolean).sort().map(x => `<option>${esc(x)}</option>`).join(''); $(sel).value = k; };
+  fill('cInst', 'Alle Instrumente', all.map(x => x.inst)); fill('cCat', 'Alle Kategorien', all.flatMap(x => x.c.cats || [])); fill('cLand', 'Alle Länder', all.map(x => x.land));
+  { const k = $('cKey').value; $('cKey').innerHTML = '<option value="">Alle Tonarten</option>' + ['Moll', 'Dur'].flatMap(m => NOTES.map(n => `<option>${n} ${m}</option>`)).join(''); $('cKey').value = k; }
+  const l = all.filter(x => inProj(x.c) && (!$('cInst').value || x.inst === $('cInst').value) && (!$('cCat').value || (x.c.cats || []).includes($('cCat').value)) && keyFits(x.key, $('cKey').value) && (!$('cLand').value || x.land === $('cLand').value))
+    .sort((a, b) => (b.c.addedAt || '').localeCompare(a.c.addedAt || ''));
+  $('colList').innerHTML = l.length ? l.map(({id, c, d, inst, key}) => `<div class="card" data-oid="${esc(id)}">
+      <div class="row" style="justify-content:space-between"><h3>${esc(d.artist || '')} – ${esc(d.title || '')}</h3><button type="button" class="ts" data-play="${esc(id)}">${fmtP(c.a)}–${fmtP(c.b)}</button></div>
+      <div class="row"><select data-inst="${esc(id)}" aria-label="Instrument">${[...new Set([inst, ...INSTS])].map(x => `<option${x === inst ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>${key ? `<span class="pill">${esc(key)}</span>` : ''}${land(d) ? `<span class="pill">${esc(land(d))}</span>` : ''}</div>
+      <details><summary class="mute" style="cursor:pointer">Kategorien, Projekte, Start/Ende</summary><div style="display:grid;gap:6px;margin-top:6px">
+        <div class="row">${CATS.map(x => `<button type="button" class="chip" data-tog="${esc(id)}" data-c="${esc(x)}" aria-pressed="${(c.cats || []).includes(x)}">${esc(x)}</button>`).join('')}</div>
+        ${pl.length ? `<div class="row"><span class="mute">Projekte</span>${projChips('chop', id, c.projects)}</div>` : ''}
+        <div class="row"><span class="mute">Start</span><button type="button" data-edit="${esc(id)}" data-k="a" data-d="-0.5">−0,5</button><button type="button" data-edit="${esc(id)}" data-k="a" data-d="0.5">+0,5</button><span class="mute">Ende</span><button type="button" data-edit="${esc(id)}" data-k="b" data-d="-0.5">−0,5</button><button type="button" data-edit="${esc(id)}" data-k="b" data-d="0.5">+0,5</button><button type="button" data-delchop="${esc(id)}">Entfernen</button></div>
+      </div></details>
+      ${(c.cats || []).length ? `<div class="row">${c.cats.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>` : ''}${c.note ? `<div class="mute">${esc(c.note)}</div>` : ''}</div>`).join('')
+    : `<div class="empty"><b>${ui.proj ? 'Noch keine Motive in diesem Projekt' : 'Noch keine Motive'}</b>Im Player bei einer Stelle auf ☆ klicken, dann ist sie mit Instrument und Tonart gemerkt.</div>`;
 }
-function playChop(id) {
-  const c = state.chops[id]; if (!c) return;
-  cur = c.digId; curChop = id; renderStage(); location.hash = '#chops';
-  const d = digs.find(x => x.id === c.digId); if (!d) return;
-  loop = {a: c.a, b: c.b, on: true}; loopText();
-  if (player && player.loadVideoById && ytReady) { $('err').hidden = true; $('idle').hidden = true; player.loadVideoById({videoId: d.ytId, startSeconds: c.a}); }
-  else { loadVideo({...d, start: c.a}); }
+
+/* ---------- SEEDS / QUELLEN / PROFIL ---------- */
+function renderSeeds() {
+  const l = Object.entries(state.seeds).filter(([, s]) => !s.deleted).sort((a, b) => (b[1].addedAt || '').localeCompare(a[1].addedAt || ''));
+  $('seedList').innerHTML = l.length ? l.map(([id, s]) => `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(s.title || 'Seed')}</b><div class="row">${safeUrl(s.link) ? `<a class="ts" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(s.link)}" target="_blank" rel="noopener">Öffnen</a>` : ''}<button type="button" data-del="${esc(id)}">Entfernen</button></div></div>${s.note ? `<div class="mute">${esc(s.note)}</div>` : ''}</div>`).join('')
+    : `<div class="empty"><b>Noch keine Seeds</b>Füg YouTube-Links deiner Lieblings-Samples hinzu, oder schick sie Claude im Chat.</div>`;
 }
 function renderSources() {
   const types = [...new Set(sources.map(s => s.type).filter(Boolean))];
-  $('srcFilters').innerHTML = ['alle', 'deine', ...types].map(t => `<button type="button" data-sf="${esc(t)}" aria-pressed="${srcFilter === t}">${esc(t === 'alle' ? 'Alle' : t === 'deine' ? 'Deine Kanäle' : t)}</button>`).join('');
-  let l = sources;
-  if (srcFilter === 'deine') l = l.filter(s => s.mine); else if (srcFilter !== 'alle') l = l.filter(s => s.type === srcFilter);
+  $('srcSeg').innerHTML = ['alle', 'deine', ...types].map(t => `<button type="button" data-sf="${esc(t)}" aria-pressed="${ui.srcFilter === t}">${esc(t === 'alle' ? 'Alle' : t === 'deine' ? 'Deine Kanäle' : t)}</button>`).join('');
+  let l = sources; if (ui.srcFilter === 'deine') l = l.filter(s => s.mine); else if (ui.srcFilter !== 'alle') l = l.filter(s => s.type === ui.srcFilter);
   const groups = [...new Set(l.map(s => s.group || 'Sonstiges'))];
-  $('srcList').innerHTML = l.length ? groups.map(g => `<h3 class="grp">${esc(g)}</h3><div class="list">${l.filter(s => (s.group || 'Sonstiges') === g).map(s => {
-    const v = state.sourceVotes[s.id]?.vote;
-    return `<div class="src v-${esc(v || 'none')}" data-src="${esc(s.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(s.name)}</h3><div class="row">${s.mine ? '<span class="pill mine">Dein Kanal</span>' : ''}<span class="pill">${esc(s.type || '')}</span></div></div>
-      ${s.focus ? `<div class="mute">${esc(s.focus)}</div>` : ''}${s.why ? `<div>${esc(s.why)}</div>` : ''}
-      <div class="row vote">${safeUrl(s.url) ? `<a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">Öffnen</a>` : ''}<button type="button" data-vote="ja" aria-pressed="${v === 'ja'}">Passt</button><button type="button" class="no" data-vote="nein" aria-pressed="${v === 'nein'}">Nicht meins</button></div></div>`;
-  }).join('')}</div>`).join('') : `<div class="empty"><b>Keine Quellen</b>Hier tauchen Kanäle, Blogs und Labels auf, die Claude für dich findet.</div>`;
+  $('srcList').innerHTML = groups.map(g => `<h3 class="grp">${esc(g)}</h3><div class="list">${l.filter(s => (s.group || 'Sonstiges') === g).map(s => { const v = state.sourceVotes[s.id]?.vote; return `<div class="card r-${esc(v || 'none')}" data-src="${esc(s.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(s.name)}</h3><div class="row">${s.mine ? '<span class="pill hot">Dein Kanal</span>' : ''}${s.crawl ? '<span class="pill">gecrawlt</span>' : ''}<span class="pill">${esc(s.type || '')}</span></div></div>${s.focus ? `<div class="mute">${esc(s.focus)}</div>` : ''}${s.why ? `<div>${esc(s.why)}</div>` : ''}<div class="row seg">${safeUrl(s.url) ? `<a class="ts" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(s.url)}" target="_blank" rel="noopener">Öffnen</a>` : ''}<button type="button" data-vote="ja" aria-pressed="${v === 'ja'}">Passt</button><button type="button" data-vote="nein" aria-pressed="${v === 'nein'}">Nicht meins</button></div></div>`; }).join('')}</div>`).join('') || '<div class="empty"><b>Keine Quellen</b></div>';
+}
+function renderProfil() {
+  const m = profile.modell || {}, w = Object.entries(m.gewichte || {});
+  const rounds = [...new Set(digs.map(d => roundName(d.batch)))].sort().map(b => { const l = digs.filter(d => roundName(d.batch) === b); const c = r => l.filter(d => item(d.id).rating === r).length; return {b, n: l.length, t: c('treffer'), v: c('vielleicht'), x: c('nope')}; });
+  const cnt = arr => Object.entries(arr.reduce((o, k) => (k && (o[k] = (o[k] || 0) + 1), o), {})).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const mot = liveChops().map(chopView);
+  const maxW = Math.max(0.01, ...w.map(([, v]) => Math.abs(v)));
+  $('profil').innerHTML = `
+    <div class="card"><h3>Dein Geschmack in einem Satz</h3><div>${esc(profile.zusammenfassung || 'Wird mit den ersten Bewertungen aufgebaut.')}</div></div>
+    <div class="card"><h3>Stand</h3><div class="kpi"><div><b>${digs.filter(d => item(d.id).rating).length}</b><span class="mute">bewertet</span></div><div><b>${digs.filter(d => item(d.id).rating === 'treffer').length}</b><span class="mute">Treffer</span></div><div><b>${mot.length}</b><span class="mute">Motive</span></div><div><b>${m.trefferquote_training != null ? Math.round(m.trefferquote_training * 100) + ' %' : '–'}</b><span class="mute">Modell liegt richtig</span></div></div></div>
+    <div class="card"><h3>Treffer pro Runde</h3>${rounds.map(r => `<div><div class="row" style="justify-content:space-between"><span>${esc(r.b.replace(/^\d{4}-\d{2}-\d{2}\s*/, ''))}</span><span class="mute">${r.t} Treffer · ${r.v} Vielleicht · ${r.x} Nope</span></div><div class="bar" style="display:flex"><i style="width:${r.n ? r.t / r.n * 100 : 0}%;background:var(--deep)"></i><i style="width:${r.n ? r.v / r.n * 100 : 0}%;background:var(--warn)"></i><i style="width:${r.n ? r.x / r.n * 100 : 0}%;background:var(--mute)"></i></div></div>`).join('')}</div>
+    <div class="card"><h3>Was für dich zählt (Geschmacksmodell)</h3><div class="mute">Grün spricht für einen Treffer, Rot dagegen. Basis: ${esc(m.trainingstracks || 0)} bewertete, analysierte Tracks.</div>${w.map(([k, v]) => `<div><div class="row" style="justify-content:space-between"><span>${esc(k)}</span><span class="mute">${v > 0 ? '+' : ''}${esc(v)}</span></div><div class="bar"><i style="width:${Math.abs(v) / maxW * 100}%;background:${v >= 0 ? 'var(--deep)' : 'var(--acc)'}"></i></div></div>`).join('') || '<div class="mute">Noch kein Modell.</div>'}</div>
+    <div class="card"><h3>Deine Motive</h3><div class="row">${cnt(mot.map(x => x.inst)).map(([k, n]) => `<span class="pill">${esc(k)} ${n}</span>`).join('') || '<span class="mute">Noch keine</span>'}</div><div class="row">${cnt(mot.map(x => x.key)).map(([k, n]) => `<span class="pill">${esc(k)} ${n}</span>`).join('')}</div></div>
+    <div class="card"><h3>Mag ich / Mag ich nicht</h3><div class="row">${(profile.positiv || []).map(x => `<span class="pill c-niedrig">${esc(x)}</span>`).join('')}</div><div class="row">${(profile.negativ || []).map(x => `<span class="pill c-hoch">${esc(x)}</span>`).join('')}</div></div>`;
 }
 
-/* ---------- stage / player ---------- */
-let player = null, ytReady = false, loop = {a: null, b: null, on: false}, pendingVideo = null;
-window.onYouTubeIframeAPIReady = () => { ytReady = true; if (pendingVideo) loadVideo(pendingVideo); };
-function loadVideo(d) {
+/* ---------- PLAYER ---------- */
+let player = null, ytReady = false, loop = {a: null, b: null, on: false}, pending = null;
+window.onYouTubeIframeAPIReady = () => { ytReady = true; if (pending) loadVideo(pending.d, pending.start); };
+function loadVideo(d, start) {
   $('err').hidden = true;
   if (!d.ytId) { showErr('Für diesen Track ist noch kein Video hinterlegt.', d); return; }
-  if (!ytReady) { pendingVideo = d; return; }
-  pendingVideo = null; $('idle').hidden = true;
-  const start = toSec(d.start);
-  if (!player) {
-    player = new YT.Player('yt', {videoId: d.ytId, playerVars: {start, rel: 0, modestbranding: 1, playsinline: 1},
-      events: {onError: () => showErr('Dieses Video darf nicht eingebettet abgespielt werden.', digs.find(x => x.id === cur) || d), onStateChange: e => { $('bPlay').textContent = e.data === 1 ? 'Pause' : 'Play'; }}});
-  } else player.loadVideoById({videoId: d.ytId, startSeconds: start});
+  if (!ytReady) { pending = {d, start}; return; }
+  pending = null; $('idle').hidden = true;
+  const s = Math.floor(start ?? toSec(d.start));
+  if (!player) player = new YT.Player('yt', {videoId: d.ytId, playerVars: {start: s, rel: 0, playsinline: 1}, events: {onReady: () => player.setPlaybackRate(+$('speed').value), onError: () => showErr('Dieses Video darf nicht eingebettet abgespielt werden.', digs.find(x => x.id === cur) || d), onStateChange: e => { $('bPlay').textContent = e.data === 1 ? 'Pause' : 'Play'; }}});
+  else { player.loadVideoById({videoId: d.ytId, startSeconds: start ?? toSec(d.start)}); player.setPlaybackRate(+$('speed').value); }
 }
 function showErr(t, d) { $('errText').textContent = t; $('errLink').href = ytWatch(d); $('err').hidden = false; $('idle').hidden = true; }
 const t = () => (player && player.getCurrentTime ? player.getCurrentTime() : 0);
-setInterval(() => { if (loop.on && player && loop.a != null && loop.b != null && t() >= loop.b) player.seekTo(loop.a, true); }, 120);
-function loopText() { $('loopInfo').textContent = loop.a == null && loop.b == null ? 'Kein Loop gesetzt' : `Loop ${loop.a != null ? fmtP(loop.a) : '?'} – ${loop.b != null ? fmtP(loop.b) : '?'}${loop.on ? ' (an)' : ''}`; $('bLoop').classList.toggle('on', loop.on); const c = curChop && state.chops[curChop]; $('bUpd').hidden = !(c && c.digId === cur && loop.a != null && loop.b != null && (Math.abs(c.a - loop.a) > 0.01 || Math.abs(c.b - loop.b) > 0.01)); }
-
-function select(id, autoplay = true) {
+setInterval(() => { if (loop.on && player && loop.a != null && loop.b != null && t() >= loop.b) player.seekTo(loop.a, true); }, 100);
+function loopText() {
+  $('loopInfo').textContent = loop.a == null && loop.b == null ? '' : `${loop.a != null ? fmtP(loop.a) : '?'}–${loop.b != null ? fmtP(loop.b) : '?'}${loop.on ? ' ⟳' : ''}`;
+  $('bLoop').classList.toggle('on', loop.on);
+  const c = curChop && state.chops[curChop];
+  $('bUpd').hidden = !(c && c.digId === cur && loop.a != null && loop.b != null && (Math.abs(c.a - loop.a) > 0.01 || Math.abs(c.b - loop.b) > 0.01));
+}
+function select(id, opts = {}) {
   const d = digs.find(x => x.id === id); if (!d) return;
-  cur = id; curChop = null; loop = {a: null, b: null, on: false}; loopText();
+  cur = id; curChop = opts.chop || null;
+  loop = opts.loop ? {...opts.loop, on: true} : {a: null, b: null, on: false}; loopText();
   document.querySelectorAll('.item').forEach(e => e.classList.toggle('cur', e.dataset.id === id));
-  renderStage(); if (autoplay) loadVideo(d);
+  renderStage(); loadVideo(d, opts.loop ? opts.loop.a : undefined);
+}
+function spotLine(d, x, i) {
+  const saved = isSaved(d, x);
+  return `<div><button type="button" class="star" data-save="${i}" title="${saved ? 'Gemerkt' : 'Als Motiv merken'}" aria-label="Stelle merken">${saved ? '★' : '☆'}</button> <span class="${x.drumless ? 'dl' : ''}">${esc(x.instrument)}</span> · <button type="button" class="ts" data-a="${esc(x.von)}" data-b="${esc(x.bis)}">${esc(x.von)}–${esc(x.bis)}</button> · ${esc(x.tonart)}${x.drumless ? ' · drumless' : ' · leise Drums'}</div>`;
 }
 function renderStage() {
   const d = digs.find(x => x.id === cur);
   $('panel').hidden = !d; if (!d) return;
-  const it = item(d.id);
+  const it = item(d.id), st = spots(d);
   $('nTitle').textContent = d.title || '';
   $('nMeta').textContent = [d.artist, d.year, d.country, d.genre].filter(Boolean).join(' · ');
-  $('nPills').innerHTML = (d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : '') + (d.clearance ? `<span class="pill c-${esc(d.clearance)}">${esc(CLR[d.clearance] || d.clearance)}</span>` : '');
-  $('nWhy').innerHTML = [d.why ? linkTs(d.why + (/[.!?]$/.test(d.why) ? '' : '.')) : '', d.start ? 'Hör ab ' + linkTs(typeof d.start === 'number' ? fmt(d.start) : d.start) + (d.startNote ? ': ' + linkTs(d.startNote) : '') + '.' : ''].filter(Boolean).join(' ');
-  $('nClr').textContent = (d.score != null ? 'Passt-Score ' + d.score + ' %' + (d.score_grund ? ' (' + d.score_grund + ')' : '') + '. ' : '') + (d.clearanceNote || '');
-  const a = d.analyse;
-  $('nAna').hidden = !a;
-  const st = (a && a.stellen) || [];
-  if (a) $('nAna').innerHTML = (a.instrumente && Object.keys(a.instrumente).length ? 'Instrumente: ' + Object.entries(a.instrumente).map(([k, v]) => esc(k) + ' ' + Math.round(v * 100) + ' %').join(', ') + '<br>' : '') + (st.length ? st.slice(0, 8).map((x, i) => { const saved = Object.values(state.chops || {}).some(c => !c.deleted && c.digId === d.id && c.a === toSec(x.von)); return `<button type="button" class="star${saved ? ' on' : ''}" data-save="${i}" title="${saved ? 'Gemerkt' : 'Als Motiv merken'}" aria-label="Stelle merken">${saved ? '★' : '☆'}</button> ` + (x.drumless ? '<b>' : '') + esc(x.instrument) + ' · ' + `<button type="button" class="ts" data-a="${esc(x.von)}" data-b="${esc(x.bis)}">${esc(x.von)}–${esc(x.bis)}</button>` + ' · ' + esc(x.tonart) + (x.drumless ? ' · drumless</b>' : ' · leise Drums'); }).join('<br>') + '<br>' : '') + 'Analyse: Drums ' + esc(Math.round((a.drum_anteil || 0) * 100)) + ' % · Dichte ' + esc(a.dichte) + '/s · ' + esc(a.tonart || '') + (a.ruhige_stellen && a.ruhige_stellen.length ? ' · Ruhig: ' + a.ruhige_stellen.map(linkTs).join(', ') : '');
-  $('ytLink').href = ytWatch(d);
+  $('nPills').innerHTML = (d.score != null ? `<span class="pill" title="${esc(d.score_grund || '')}">Passt ${esc(d.score)} %</span>` : '') + (d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : '') + (d.clearance ? `<span class="pill c-${esc(d.clearance)}">${esc(CLR[d.clearance] || d.clearance)}</span>` : '');
   document.querySelectorAll('.rate [data-r]').forEach(b => b.setAttribute('aria-pressed', it.rating === b.dataset.r));
-  $('bCrate').setAttribute('aria-pressed', !!it.crate); $('bCrate').textContent = it.crate ? 'In der Crate' : 'In die Crate';
-  $('statusWrap').hidden = !it.crate; $('status').value = it.status || 'idee';
+  $('bCol').setAttribute('aria-pressed', !!it.crate); $('bCol').textContent = it.crate ? '★ In Sammlung' : 'In Sammlung';
+  const pl = liveProjects();
+  $('projRow').hidden = !(it.crate && pl.length);
+  $('projRow').innerHTML = `<span class="mute">Projekte</span>${projChips('track', d.id, it.projects)}`;
+  $('spots').hidden = !st.length; $('spots').innerHTML = st.slice(0, 3).map((x, i) => spotLine(d, x, i)).join('') + (st.length > 3 ? `<div class="mute">+ ${st.length - 3} weitere unter „Mehr“</div>` : '');
+  $('spotsAll').hidden = st.length <= 3; $('spotsAll').innerHTML = st.slice(3).map((x, i) => spotLine(d, x, i + 3)).join('');
+  $('nWhy').innerHTML = [d.why ? linkTs(d.why + (/[.!?]$/.test(d.why) ? '' : '.')) : '', d.start ? 'Hör ab ' + linkTs(typeof d.start === 'number' ? fmt(d.start) : d.start) + (d.startNote ? ': ' + linkTs(d.startNote) : '') + '.' : ''].filter(Boolean).join(' ');
   const tags = it.tags || [];
-  $('tags').innerHTML = TAGS.map(x => `<button type="button" data-t="${esc(x)}" aria-pressed="${tags.includes(x)}">${esc(x)}</button>`).join('');
+  $('tags').innerHTML = TAGS.map(x => `<button type="button" class="chip" data-t="${esc(x)}" aria-pressed="${tags.includes(x)}">${esc(x)}</button>`).join('');
   if (document.activeElement !== $('note')) $('note').value = it.note || '';
+  $('statusRow').hidden = !it.crate; $('status').value = it.status || 'idee';
+  const a = d.analyse;
+  $('nAna').innerHTML = a ? 'Analyse: Drums ' + esc(Math.round((a.drum_anteil || 0) * 100)) + ' % · Dichte ' + esc(a.dichte) + '/s · ' + esc(a.tonart || '') + (a.instrumente && Object.keys(a.instrumente).length ? ' · ' + Object.entries(a.instrumente).map(([k, v]) => esc(k) + ' ' + Math.round(v * 100) + ' %').join(', ') : '') + (a.ruhige_stellen && a.ruhige_stellen.length ? ' · Ruhig: ' + a.ruhige_stellen.map(linkTs).join(', ') : '') : '';
+  $('nClr').textContent = [d.score_grund ? 'Passt-Score: ' + d.score_grund + '.' : '', d.clearanceNote || ''].filter(Boolean).join(' ');
+  $('ytLink').href = ytWatch(d);
+}
+function setItem(id, patch) { state.items[id] = {...item(id), ...patch, updatedAt: now()}; queueSave(); render(); }
+function navList() {
+  const view = (location.hash || '#dig').slice(1);
+  if (view === 'sammlung' && ui.colView === 'tracks') return digs.filter(d => item(d.id).crate && inProj(item(d.id)));
+  if (view === 'dig') return [...document.querySelectorAll('#digList .item')].map(e => digs.find(d => d.id === e.dataset.id)).filter(Boolean);
+  return digs;
 }
 function step(dir) {
-  const v = location.hash === '#crate' ? [...document.querySelectorAll('#crateList .item')].map(e => digs.find(d => d.id === e.dataset.id)).filter(Boolean) : visible();
-  if (!v.length) return;
+  const v = navList(); if (!v.length) return;
   let i = v.findIndex(d => d.id === cur); i = i < 0 ? 0 : (i + dir + v.length) % v.length;
   select(v[i].id); document.querySelector(`.item[data-id="${CSS.escape(v[i].id)}"]`)?.scrollIntoView({block: 'nearest'});
 }
-function rate(r) { if (!cur) return; const it = item(cur); setItem(cur, {rating: it.rating === r ? null : r}); }
+function rate(r) {
+  if (!cur) return; const was = item(cur).rating, id = cur;
+  const next = (location.hash || '#dig') === '#dig' && ui.autoNext && was !== r ? (() => { const v = navList(), i = v.findIndex(d => d.id === id); return v[i + 1] || v[i - 1]; })() : null;
+  setItem(id, {rating: was === r ? null : r});
+  if (next) setTimeout(() => select(next.id), 250);
+}
+function saveSpot(i) {
+  const d = digs.find(x => x.id === cur); const x = spots(d)[i]; if (!x) return;
+  const a = toSec(x.von), b = toSec(x.bis);
+  const ex = liveChops().find(([, c]) => c.digId === cur && Math.abs(c.a - a) < 1.5);
+  if (ex) { state.chops[ex[0]] = {...ex[1], deleted: true, updatedAt: now()}; curChop = null; toast('Motiv entfernt'); }
+  else {
+    const nid = 'c' + Date.now().toString(36), cats = [x.drumless ? 'Drumless' : null].filter(Boolean);
+    state.chops[nid] = {digId: cur, a, b, cats, instrument: x.instrument, tonart: x.tonart, note: '', projects: ui.proj ? [ui.proj] : [], addedAt: now(), updatedAt: now()};
+    curChop = nid; loop = {a, b, on: true}; loopText();
+    if (player && player.seekTo) { player.seekTo(a, true); player.playVideo(); }
+    toast('Gemerkt: ' + x.instrument + ' · ' + x.tonart);
+  }
+  queueSave(); render();
+}
+function playChop(id) { const c = state.chops[id]; if (!c) return; select(c.digId, {chop: id, loop: {a: c.a, b: c.b}}); }
+
+/* ---------- render ---------- */
+function render() {
+  $('sNew').textContent = digs.filter(d => !item(d.id).rating).length;
+  $('sHits').textContent = digs.filter(d => item(d.id).rating === 'treffer').length;
+  $('sMot').textContent = liveChops().length;
+  const view = (location.hash || '#dig').slice(1);
+  if (view === 'dig' || !VIEWS.includes(view)) { fillDigFilters(); renderDig(); }
+  if (view === 'sammlung') renderCollection();
+  if (view === 'seeds') renderSeeds();
+  if (view === 'quellen') renderSources();
+  if (view === 'profil') renderProfil();
+  renderStage();
+}
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const sv = e.target.closest('[data-save]'); if (sv && cur) { const d = digs.find(x => x.id === cur); const x = ((d.analyse && d.analyse.stellen) || [])[+sv.dataset.save]; if (!x) return; const a = toSec(x.von); const ex = Object.entries(state.chops).find(([, c]) => !c.deleted && c.digId === cur && c.a === a); if (ex) { state.chops[ex[0]] = {...ex[1], deleted: true, updatedAt: now()}; toast('Motiv entfernt'); } else { const cats = [x.instrument]; if (x.drumless) cats.push('Drumless'); const nid = 'c' + Date.now().toString(36); state.chops[nid] = {digId: cur, a, b: toSec(x.bis), cats, instrument: x.instrument, tonart: x.tonart, note: '', addedAt: now(), updatedAt: now()}; curChop = nid; loop = {a, b: toSec(x.bis), on: true}; loopText(); if (player && player.seekTo) { player.seekTo(a, true); player.playVideo(); } toast('Gemerkt: ' + x.instrument + ' · ' + x.tonart + ' (mit Start/Ende feinjustierbar)'); } queueSave(); renderStage(); renderChops(); return; }
-  const tg2 = e.target.closest('[data-tog]'); if (tg2) { const id = tg2.dataset.tog, c = {...state.chops[id]}, l = (c.cats || []).slice(), i = l.indexOf(tg2.dataset.c); i < 0 ? l.push(tg2.dataset.c) : l.splice(i, 1); c.cats = l; c.updatedAt = now(); state.chops[id] = c; queueSave(); renderChops(); return; }
-  const ed = e.target.closest('[data-edit]'); if (ed) { const id = ed.dataset.edit, c = {...state.chops[id]}; c[ed.dataset.k] = Math.max(0, Math.round((c[ed.dataset.k] + +ed.dataset.d) * 100) / 100); if (c.b - c.a < 0.5) return; c.updatedAt = now(); state.chops[id] = c; queueSave(); renderChops(); if (curChop === id) { loop = {a: c.a, b: c.b, on: true}; loopText(); if (player && player.seekTo) player.seekTo(c.a, true); } return; }
-  const ng = e.target.closest('[data-nudge]'); if (ng) { const k = ng.dataset.nudge; if (loop[k] == null) return; loop[k] = Math.max(0, Math.round((loop[k] + +ng.dataset.d) * 100) / 100); if (loop.b != null && loop.a != null && loop.b - loop.a < 0.25) return; loopText(); if (player && player.seekTo) player.seekTo(k === 'a' ? loop.a : Math.max(loop.a ?? 0, loop.b - 2), true); return; }
-  const pc = e.target.closest('[data-play]'); if (pc) { playChop(pc.dataset.play); return; }
-  const dc = e.target.closest('[data-delchop]'); if (dc) { state.chops[dc.dataset.delchop] = {...state.chops[dc.dataset.delchop], deleted: true, updatedAt: now()}; queueSave(); renderChops(); return; }
-  const cc = e.target.closest('[data-cat]'); if (cc) { const i = chopSel.indexOf(cc.dataset.cat); i < 0 ? chopSel.push(cc.dataset.cat) : chopSel.splice(i, 1); cc.setAttribute('aria-pressed', chopSel.includes(cc.dataset.cat)); return; }
-  const ts = e.target.closest('.ts'); if (ts) { if (!player || !player.seekTo) return; const a = toSec(ts.dataset.a); if (ts.dataset.b) { loop = {a, b: toSec(ts.dataset.b), on: true}; loopText(); } player.seekTo(a, true); player.playVideo(); return; }
-  const it = e.target.closest('.item'); if (it) { select(it.dataset.id); return; }
-  const f = e.target.closest('#filters button'); if (f) { filter = f.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === f)); render(); return; }
-  const cf = e.target.closest('[data-cf]'); if (cf) { crateFilter = cf.dataset.cf; document.querySelectorAll('#crateFilters button').forEach(x => x.setAttribute('aria-pressed', x === cf)); render(); return; }
-  const sf = e.target.closest('[data-sf]'); if (sf) { srcFilter = sf.dataset.sf; renderSources(); return; }
-  const r = e.target.closest('.rate [data-r]'); if (r) { rate(r.dataset.r); return; }
-  const tg = e.target.closest('[data-t]'); if (tg && cur) { const l = (item(cur).tags || []).slice(); const i = l.indexOf(tg.dataset.t); i < 0 ? l.push(tg.dataset.t) : l.splice(i, 1); setItem(cur, {tags: l}); return; }
-  const vt = e.target.closest('[data-vote]'); if (vt) { const id = vt.closest('[data-src]').dataset.src; const old = state.sourceVotes[id]?.vote; state.sourceVotes[id] = {vote: old === vt.dataset.vote ? null : vt.dataset.vote, updatedAt: now()}; queueSave(); renderSources(); return; }
-  const del = e.target.closest('[data-del]'); if (del) { state.seeds[del.dataset.del] = {...state.seeds[del.dataset.del], deleted: true, updatedAt: now()}; queueSave(); render(); return; }
+  const T = s => e.target.closest(s);
+  let el;
+  if ((el = T('.item'))) return select(el.dataset.id);
+  if ((el = T('[data-save]'))) return saveSpot(+el.dataset.save);
+  if ((el = T('[data-play]'))) return playChop(el.dataset.play);
+  if ((el = T('[data-open]'))) return select(el.dataset.open);
+  if ((el = T('.ts[data-a]'))) { if (!player || !player.seekTo) return; const a = toSec(el.dataset.a); if (el.dataset.b) { loop = {a, b: toSec(el.dataset.b), on: true}; loopText(); } player.seekTo(a, true); player.playVideo(); return; }
+  if ((el = T('#digSeg [data-f]'))) { ui.filter = el.dataset.f; saveUi(); document.querySelectorAll('#digSeg button').forEach(x => x.setAttribute('aria-pressed', x === el)); return render(); }
+  if ((el = T('#colSeg [data-v]'))) { ui.colView = el.dataset.v; saveUi(); return render(); }
+  if ((el = T('[data-sf]'))) { ui.srcFilter = el.dataset.sf; saveUi(); return renderSources(); }
+  if ((el = T('.rate [data-r]'))) return rate(el.dataset.r);
+  if ((el = T('[data-t]')) && cur) { const l = (item(cur).tags || []).slice(), i = l.indexOf(el.dataset.t); i < 0 ? l.push(el.dataset.t) : l.splice(i, 1); return setItem(cur, {tags: l}); }
+  if ((el = T('[data-proj]'))) { const {proj, kind, oid} = el.dataset; if (kind === 'track') { const l = (item(oid).projects || []).slice(), i = l.indexOf(proj); i < 0 ? l.push(proj) : l.splice(i, 1); return setItem(oid, {projects: l}); } const c = {...state.chops[oid]}, l = (c.projects || []).slice(), i = l.indexOf(proj); i < 0 ? l.push(proj) : l.splice(i, 1); c.projects = l; c.updatedAt = now(); state.chops[oid] = c; queueSave(); return render(); }
+  if ((el = T('[data-tog]'))) { const id = el.dataset.tog, c = {...state.chops[id]}, l = (c.cats || []).slice(), i = l.indexOf(el.dataset.c); i < 0 ? l.push(el.dataset.c) : l.splice(i, 1); c.cats = l; c.updatedAt = now(); state.chops[id] = c; queueSave(); return render(); }
+  if ((el = T('[data-edit]'))) { const id = el.dataset.edit, c = {...state.chops[id]}; c[el.dataset.k] = Math.max(0, Math.round((c[el.dataset.k] + +el.dataset.d) * 100) / 100); if (c.b - c.a < 0.5) return; c.updatedAt = now(); state.chops[id] = c; queueSave(); if (curChop === id) { loop = {a: c.a, b: c.b, on: true}; loopText(); player?.seekTo?.(c.a, true); } return render(); }
+  if ((el = T('[data-delchop]'))) { const id = el.dataset.delchop; state.chops[id] = {...state.chops[id], deleted: true, updatedAt: now()}; queueSave(); return render(); }
+  if ((el = T('[data-nudge]'))) { const k = el.dataset.nudge; if (loop[k] == null) return; const v = Math.max(0, Math.round((loop[k] + +el.dataset.d) * 100) / 100); if (k === 'a' && loop.b != null && loop.b - v < 0.25) return; if (k === 'b' && loop.a != null && v - loop.a < 0.25) return; loop[k] = v; loopText(); player?.seekTo?.(k === 'a' ? loop.a : Math.max(loop.a ?? 0, loop.b - 2), true); return; }
+  if ((el = T('[data-vote]'))) { const id = el.closest('[data-src]').dataset.src, old = state.sourceVotes[id]?.vote; state.sourceVotes[id] = {vote: old === el.dataset.vote ? null : el.dataset.vote, updatedAt: now()}; queueSave(); return renderSources(); }
+  if ((el = T('[data-del]'))) { state.seeds[el.dataset.del] = {...state.seeds[el.dataset.del], deleted: true, updatedAt: now()}; queueSave(); return render(); }
 });
-['fInst','fKey','fLand','fDl'].forEach(i => $(i).addEventListener('change', render));
-['cCat','cInst','cKey','cLand'].forEach(i => $(i).addEventListener('change', renderChops));
-document.addEventListener('change', e => { const s = e.target.closest('[data-inst]'); if (!s) return; const id = s.dataset.inst; state.chops[id] = {...state.chops[id], instrument: s.value, updatedAt: now()}; queueSave(); renderChops(); });
-let chopRange = null;
-$('bChop').onclick = () => { if (!cur || !player || !player.getCurrentTime) return; const a = loop.a != null && loop.b != null ? loop.a : t(), b = loop.a != null && loop.b != null ? loop.b : t() + 8; chopRange = [a, b]; chopSel = []; $('chopRange').textContent = 'Stelle ' + fmt(a) + '–' + fmt(b); $('chopCats').innerHTML = CATS.map(x => `<button type="button" data-cat="${x}" aria-pressed="false">${x}</button>`).join(''); $('chopNote').value = ''; $('chopForm').hidden = false; };
-$('chopCancel').onclick = () => { $('chopForm').hidden = true; };
-$('bUpd').onclick = () => { const c = curChop && state.chops[curChop]; if (!c || loop.a == null || loop.b == null) return; state.chops[curChop] = {...c, a: Math.round(loop.a * 100) / 100, b: Math.round(loop.b * 100) / 100, updatedAt: now()}; queueSave(); renderChops(); loopText(); toast('Motiv aktualisiert: ' + fmtP(loop.a) + '–' + fmtP(loop.b)); };
-$('chopSave').onclick = () => { if (!chopRange || !cur) return; const id = 'c' + Date.now().toString(36); state.chops[id] = {digId: cur, a: Math.round(chopRange[0] * 100) / 100, b: Math.round(chopRange[1] * 100) / 100, cats: chopSel.slice(), note: $('chopNote').value.trim(), addedAt: now(), updatedAt: now()}; $('chopForm').hidden = true; queueSave(); renderChops(); };
-$('bCrate').onclick = () => { if (!cur) return; const it = item(cur); setItem(cur, it.crate ? {crate: false} : {crate: true, status: it.status || 'idee'}); };
+document.addEventListener('change', e => {
+  const s = e.target.closest('[data-inst]'); if (s) { const id = s.dataset.inst; state.chops[id] = {...state.chops[id], instrument: s.value, updatedAt: now()}; queueSave(); return render(); }
+  const st = e.target.closest('[data-status]'); if (st) return setItem(st.dataset.status, {status: st.value});
+});
+['fInst', 'fKey', 'fLand', 'fDl'].forEach(i => $(i).addEventListener('change', render));
+['cInst', 'cKey', 'cCat', 'cLand'].forEach(i => $(i).addEventListener('change', renderCollection));
+$('cProj').addEventListener('change', () => { ui.proj = $('cProj').value; saveUi(); render(); });
+$('newProj').onclick = () => openProjDialog();
+function openProjDialog(id) {
+  const old = id ? state.projects[id].name : '';
+  const wrap = document.createElement('div'); wrap.className = 'card'; wrap.style.marginBottom = '10px';
+  wrap.innerHTML = `<label class="mute">${id ? 'Projekt umbenennen' : 'Neues Projekt'}<input id="projName" value="${esc(old)}" placeholder="z. B. Lo-Fi Tape 1" style="width:100%" autocomplete="off"></label><div class="row"><button type="button" class="prim" id="projOk">Speichern</button><button type="button" id="projNo">Abbrechen</button></div>`;
+  $('colList').before(wrap); $('projName').focus();
+  const close = () => wrap.remove();
+  $('projNo').onclick = close;
+  const ok = () => { const name = $('projName').value.trim(); if (!name) return; if (id) state.projects[id] = {...state.projects[id], name, updatedAt: now()}; else { const nid = 'p' + Date.now().toString(36); state.projects[nid] = {name, addedAt: now(), updatedAt: now()}; ui.proj = nid; saveUi(); } close(); queueSave(); render(); toast(id ? 'Umbenannt' : 'Projekt angelegt: ' + name); };
+  $('projOk').onclick = ok; $('projName').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
+}
+$('renProj').onclick = () => ui.proj && openProjDialog(ui.proj);
+$('delProj').onclick = () => { if (!ui.proj) return; const id = ui.proj, name = state.projects[id].name; state.projects[id] = {...state.projects[id], deleted: true, updatedAt: now()}; ui.proj = ''; saveUi(); queueSave(); render(); toast('Projekt „' + name + '“ gelöscht. Die Tracks und Motive bleiben in der Sammlung.'); };
+$('bCol').onclick = () => { if (!cur) return; const it = item(cur); setItem(cur, it.crate ? {crate: false} : {crate: true, status: it.status || 'idee', projects: it.projects || (ui.proj ? [ui.proj] : [])}); };
 $('status').onchange = e => cur && setItem(cur, {status: e.target.value});
 $('note').onchange = e => cur && setItem(cur, {note: e.target.value});
+$('autoNext').checked = !!ui.autoNext; $('autoNext').onchange = e => { ui.autoNext = e.target.checked; saveUi(); };
+$('speed').onchange = e => player?.setPlaybackRate?.(+e.target.value);
 $('bPrev').onclick = () => step(-1); $('bNext').onclick = () => step(1);
-$('bPlay').onclick = () => { if (!player || !player.getPlayerState) return; player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo(); };
-$('bBack').onclick = () => player && player.seekTo(Math.max(0, t() - 5), true);
-$('bFwd').onclick = () => player && player.seekTo(t() + 5, true);
-$('bJump').onclick = () => { const d = digs.find(x => x.id === cur); if (player && d) player.seekTo(toSec(d.start), true); };
+$('bPlay').onclick = () => { if (!player?.getPlayerState) return; player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo(); };
+$('bBack').onclick = () => player?.seekTo?.(Math.max(0, t() - 5), true);
+$('bFwd').onclick = () => player?.seekTo?.(t() + 5, true);
 $('bA').onclick = () => { if (!player) return; loop.a = t(); if (loop.b != null && loop.b <= loop.a) loop.b = null; loopText(); };
 $('bB').onclick = () => { if (!player) return; loop.b = t(); if (loop.a == null || loop.a >= loop.b) loop.a = Math.max(0, loop.b - 4); loop.on = true; player.seekTo(loop.a, true); loopText(); };
 $('bLoop').onclick = () => { if (loop.a == null || loop.b == null) return; loop.on = !loop.on; if (loop.on) player.seekTo(loop.a, true); loopText(); };
+$('bChop').onclick = () => { if (!cur || !player?.getCurrentTime) return; const a = loop.a != null && loop.b != null ? loop.a : t(), b = loop.a != null && loop.b != null ? loop.b : t() + 8; const nid = 'c' + Date.now().toString(36); state.chops[nid] = {digId: cur, a: Math.round(a * 100) / 100, b: Math.round(b * 100) / 100, cats: [], instrument: 'Unsortiert', tonart: '', note: '', projects: ui.proj ? [ui.proj] : [], addedAt: now(), updatedAt: now()}; curChop = nid; loop = {a, b, on: true}; loopText(); queueSave(); render(); toast('Motiv gemerkt. Instrument und Kategorie in der Sammlung festlegen.'); };
+$('bUpd').onclick = () => { const c = curChop && state.chops[curChop]; if (!c || loop.a == null || loop.b == null) return; state.chops[curChop] = {...c, a: Math.round(loop.a * 100) / 100, b: Math.round(loop.b * 100) / 100, updatedAt: now()}; queueSave(); loopText(); render(); toast('Motiv aktualisiert: ' + fmtP(loop.a) + '–' + fmtP(loop.b)); };
 document.addEventListener('keydown', e => {
   if (e.target.closest('input,textarea,select,dialog') || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
@@ -553,38 +630,32 @@ document.addEventListener('keydown', e => {
   else if (k === 'n') step(1); else if (k === 'p') step(-1);
   else if (k === '1') rate('treffer'); else if (k === '2') rate('vielleicht'); else if (k === '3') rate('nope');
   else if (k === 'a') $('bA').click(); else if (k === 'b') $('bB').click(); else if (k === 'l') $('bLoop').click();
+  else if (k === 's' && cur) { const st = spots(digs.find(x => x.id === cur)); if (st.length) saveSpot(0); }
   else if (k === 'arrowleft' && player) { e.preventDefault(); $('bBack').click(); } else if (k === 'arrowright' && player) { e.preventDefault(); $('bFwd').click(); }
 });
 $('seedForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const link = $('fLink').value.trim(); if (!safeUrl(link)) return;
-  const id = 's' + Date.now().toString(36);
-  state.seeds[id] = {link, ytId: ytIdFrom(link), title: '', note: $('fNote').value.trim(), addedAt: now(), updatedAt: now()};
+  e.preventDefault(); const link = $('fLink').value.trim(); if (!safeUrl(link)) return;
+  state.seeds['s' + Date.now().toString(36)] = {link, ytId: ytIdFrom(link), title: '', note: $('fNote').value.trim(), addedAt: now(), updatedAt: now()};
   queueSave(); e.target.reset(); render();
 });
 $('reload').onclick = load;
-$('openSet').onclick = () => { $('sOwner').value = cfg.owner || ''; $('sRepo').value = cfg.repo || 'sample-scout-data'; $('sToken').value = ''; $('sToken').required = !cfg.token; $('sToken').placeholder = cfg.token ? 'Gespeichert. Leer lassen, um ihn zu behalten.' : ''; $('setMsg').textContent = ''; $('dlg').showModal(); };
+$('openSet').onclick = () => { $('sOwner').value = cfg.owner || ''; $('sRepo').value = cfg.repo || 'sample-scout-data'; $('sToken').value = ''; $('sToken').placeholder = cfg.token ? 'Gespeichert. Leer lassen, um ihn zu behalten.' : ''; $('setMsg').textContent = ''; $('dlg').showModal(); };
 $('setCancel').onclick = () => $('dlg').close();
 $('setForget').onclick = () => { delete cfg.token; ls.set(LS.cfg, cfg); $('setMsg').textContent = 'Token aus diesem Browser gelöscht.'; setSync('Nicht verbunden'); };
 $('setForm').addEventListener('submit', async e => {
   e.preventDefault();
   const next = {owner: $('sOwner').value.trim(), repo: $('sRepo').value.trim(), token: $('sToken').value.trim() || cfg.token};
+  if (!next.token) { $('setMsg').textContent = 'Bitte einen Token eintragen.'; return; }
   const prev = cfg; cfg = next; $('setMsg').textContent = 'Prüfe Verbindung …';
-  try {
-    const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, {headers: hdr(), cache: 'no-store'});
-    if (!r.ok) throw Object.assign(new Error(), {status: r.status});
-    ls.set(LS.cfg, cfg); $('dlg').close(); load();
-  } catch (err) {
-    cfg = prev;
-    $('setMsg').textContent = err.status === 404 ? 'Repository nicht gefunden, oder der Token hat keinen Zugriff darauf.' : err.status === 401 ? 'Der Token ist ungültig oder abgelaufen.' : 'GitHub ist nicht erreichbar. Versuch es gleich noch mal.';
-  }
+  try { const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, {headers: hdr(), cache: 'no-store'}); if (!r.ok) throw Object.assign(new Error(), {status: r.status}); ls.set(LS.cfg, cfg); $('dlg').close(); load(); }
+  catch (err) { cfg = prev; $('setMsg').textContent = err.status === 404 ? 'Repository nicht gefunden, oder der Token hat keinen Zugriff.' : err.status === 401 ? 'Der Token ist ungültig oder abgelaufen.' : 'GitHub ist nicht erreichbar.'; }
 });
 addEventListener('beforeunload', e => { if (dirty || saving) { save(); e.preventDefault(); } });
 
 /* ---------- boot ---------- */
-const c = ls.get(LS.cache);
-if (c) { digs = c.digs || []; sources = c.sources || []; state = merge(c.state, {}); }
-state.chops = state.chops || {};
+const c0 = ls.get(LS.cache);
+if (c0) { digs = c0.digs || []; sources = c0.sources || []; profile = c0.profile || {}; state = merge(c0.state, {}); }
+document.querySelectorAll('#digSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === ui.filter));
 route(); render(); load();
 const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
 }
