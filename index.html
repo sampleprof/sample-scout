@@ -67,6 +67,8 @@ header button{background:transparent;color:var(--on);border-color:#3c6c6c}
 .why{margin:0}
 .ana{margin:0;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .ana b{color:var(--acc)}
+.ts{min-height:28px;padding:0 8px;border-radius:6px;font:inherit;font-size:14px;font-weight:600;color:var(--acc);background:transparent;border:1px solid var(--acc);margin:2px 0}
+.ts:hover{background:var(--acc);color:#fff}
 .keys{font-size:12px;color:var(--mute)}
 .keys kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit}
 
@@ -318,6 +320,8 @@ function setItem(id, patch) { state.items[id] = {...item(id), ...patch, updatedA
 const toSec = v => { if (typeof v === 'number') return v; if (!v) return 0; const p = String(v).split(':').map(Number); return p.some(isNaN) ? 0 : p.reduce((a, b) => a * 60 + b, 0); };
 const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const ytWatch = d => d.ytId ? `https://www.youtube.com/watch?v=${encodeURIComponent(d.ytId)}${toSec(d.start) ? '&t=' + toSec(d.start) + 's' : ''}` : 'https://www.youtube.com/results?search_query=' + encodeURIComponent([d.artist, d.title].filter(Boolean).join(' '));
+const TS = /(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/g;
+const linkTs = t => esc(t).replace(TS, (m, a, b) => `<button type="button" class="ts" data-a="${a}"${b ? ` data-b="${b}"` : ''}>${m}</button>`);
 const safeUrl = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
 function ytIdFrom(u) { const m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; }
 
@@ -426,12 +430,12 @@ function renderStage() {
   $('nTitle').textContent = d.title || '';
   $('nMeta').textContent = [d.artist, d.year, d.country, d.genre].filter(Boolean).join(' · ');
   $('nPills').innerHTML = (d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : '') + (d.clearance ? `<span class="pill c-${esc(d.clearance)}">${esc(CLR[d.clearance] || d.clearance)}</span>` : '');
-  $('nWhy').textContent = [d.why ? d.why + (/[.!?]$/.test(d.why) ? '' : '.') : '', d.start ? `Hör ab ${typeof d.start === 'number' ? fmt(d.start) : d.start}${d.startNote ? ': ' + d.startNote : ''}.` : ''].filter(Boolean).join(' ');
+  $('nWhy').innerHTML = [d.why ? linkTs(d.why + (/[.!?]$/.test(d.why) ? '' : '.')) : '', d.start ? 'Hör ab ' + linkTs(typeof d.start === 'number' ? fmt(d.start) : d.start) + (d.startNote ? ': ' + linkTs(d.startNote) : '') + '.' : ''].filter(Boolean).join(' ');
   $('nClr').textContent = d.clearanceNote || '';
   const a = d.analyse;
   $('nAna').hidden = !a;
   const st = (a && a.stellen) || [];
-  if (a) $('nAna').innerHTML = (a.instrumente && Object.keys(a.instrumente).length ? 'Instrumente: ' + Object.entries(a.instrumente).map(([k, v]) => esc(k) + ' ' + Math.round(v * 100) + ' %').join(', ') + '<br>' : '') + (st.length ? st.slice(0, 5).map(x => (x.drumless ? '<b>' : '') + esc(x.instrument) + ' · ' + esc(x.von) + '–' + esc(x.bis) + ' · ' + esc(x.tonart) + (x.drumless ? ' · drumless</b>' : ' · leise Drums')).join('<br>') + '<br>' : '') + 'Analyse: Drums ' + esc(Math.round((a.drum_anteil || 0) * 100)) + ' % · Dichte ' + esc(a.dichte) + '/s · ' + esc(a.tonart || '') + (a.drumless_stellen && a.drumless_stellen.length ? ' · <b>Drumless: ' + a.drumless_stellen.map(esc).join(', ') + '</b>' : '') + (a.ruhige_stellen && a.ruhige_stellen.length ? ' · Ruhig: ' + a.ruhige_stellen.map(esc).join(', ') : '');
+  if (a) $('nAna').innerHTML = (a.instrumente && Object.keys(a.instrumente).length ? 'Instrumente: ' + Object.entries(a.instrumente).map(([k, v]) => esc(k) + ' ' + Math.round(v * 100) + ' %').join(', ') + '<br>' : '') + (st.length ? st.slice(0, 6).map(x => (x.drumless ? '<b>' : '') + esc(x.instrument) + ' · ' + `<button type="button" class="ts" data-a="${esc(x.von)}" data-b="${esc(x.bis)}">${esc(x.von)}–${esc(x.bis)}</button>` + ' · ' + esc(x.tonart) + (x.drumless ? ' · drumless</b>' : ' · leise Drums')).join('<br>') + '<br>' : '') + 'Analyse: Drums ' + esc(Math.round((a.drum_anteil || 0) * 100)) + ' % · Dichte ' + esc(a.dichte) + '/s · ' + esc(a.tonart || '') + (a.ruhige_stellen && a.ruhige_stellen.length ? ' · Ruhig: ' + a.ruhige_stellen.map(linkTs).join(', ') : '');
   $('ytLink').href = ytWatch(d);
   document.querySelectorAll('.rate [data-r]').forEach(b => b.setAttribute('aria-pressed', it.rating === b.dataset.r));
   $('bCrate').setAttribute('aria-pressed', !!it.crate); $('bCrate').textContent = it.crate ? 'In der Crate' : 'In die Crate';
@@ -450,6 +454,7 @@ function rate(r) { if (!cur) return; const it = item(cur); setItem(cur, {rating:
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
+  const ts = e.target.closest('.ts'); if (ts) { if (!player || !player.seekTo) return; const a = toSec(ts.dataset.a); if (ts.dataset.b) { loop = {a, b: toSec(ts.dataset.b), on: true}; loopText(); } player.seekTo(a, true); player.playVideo(); return; }
   const it = e.target.closest('.item'); if (it) { select(it.dataset.id); return; }
   const f = e.target.closest('#filters button'); if (f) { filter = f.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === f)); render(); return; }
   const cf = e.target.closest('[data-cf]'); if (cf) { crateFilter = cf.dataset.cf; document.querySelectorAll('#crateFilters button').forEach(x => x.setAttribute('aria-pressed', x === cf)); render(); return; }
