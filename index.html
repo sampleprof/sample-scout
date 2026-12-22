@@ -90,6 +90,7 @@ nav a.on{color:var(--on);border-color:var(--acc)}
 .screen>div,.screen iframe{position:absolute;inset:0;width:100%;height:100%}
 .idle{display:grid;place-items:center;color:var(--soft);text-align:center;padding:16px}
 .idle b{display:block;font:800 20px Archivo,sans-serif;color:var(--on);margin-bottom:4px}
+.stuck{font-size:13px;padding:8px 12px;background:color-mix(in srgb,var(--warn) 22%,var(--card));border-radius:10px;margin-top:8px}
 .err{position:absolute;inset:0;display:grid;place-items:center;background:#06100fee;color:var(--on);text-align:center;padding:16px}
 .err a{display:inline-flex;margin-top:10px;background:var(--acc);color:#fff;border-radius:10px;padding:8px 14px;text-decoration:none;font-weight:600}
 .panel{padding:12px 16px 14px;display:grid;gap:10px}
@@ -125,6 +126,7 @@ details.more[open]{display:grid;gap:10px}
       <div id="yt"></div>
       <div class="err" id="err" hidden><div><div id="errText"></div><a id="errLink" href="https://www.youtube.com" target="_blank" rel="noopener">Auf YouTube öffnen</a></div></div>
     </div>
+    <div class="stuck" id="stuck" hidden>Startet nicht? Bei Label- und „Topic“-Videos läuft oft erst Werbung, und die startet manchmal erst nach einem Klick <b>direkt ins Video</b>. <a id="stuckLink" href="https://www.youtube.com" target="_blank" rel="noopener">Auf YouTube öffnen</a></div>
     <div class="panel" id="panel" hidden>
       <div class="row ctrl">
         <button id="bPrev" type="button" title="Vorheriger (P)">◀︎</button>
@@ -518,13 +520,17 @@ function renderProfil() {
 /* ---------- PLAYER ---------- */
 let player = null, ytReady = false, loop = {a: null, b: null, on: false}, pending = null;
 window.onYouTubeIframeAPIReady = () => { ytReady = true; if (pending) loadVideo(pending.d, pending.start); };
+let stuckT = [];
+function watchStart(d) { stuckT.forEach(clearTimeout); $('stuck').hidden = true; $('stuckLink').href = ytWatch(d);
+  stuckT = [setTimeout(() => { try { const st = player.getPlayerState(); if (st === -1 || st === 5) player.playVideo(); } catch (e) {} }, 3500),
+    setTimeout(() => { try { const st = player.getPlayerState(); if ((st === -1 || st === 5) && $('err').hidden) $('stuck').hidden = false; } catch (e) {} }, 7000)]; }
 function loadVideo(d, start) {
-  $('err').hidden = true;
+  $('err').hidden = true; watchStart(d);
   if (!d.ytId) { showErr('Für diesen Track ist noch kein Video hinterlegt.', d); return; }
   if (!ytReady) { pending = {d, start}; return; }
   pending = null; $('idle').hidden = true;
   const s = Math.floor(start ?? toSec(d.start));
-  if (!player) player = new YT.Player('yt', {videoId: d.ytId, playerVars: {start: s, rel: 0, playsinline: 1}, events: {onReady: () => player.setPlaybackRate(+$('speed').value), onError: () => showErr('Dieses Video darf nicht eingebettet abgespielt werden.', digs.find(x => x.id === cur) || d), onStateChange: e => { $('bPlay').textContent = e.data === 1 ? 'Pause' : 'Play'; }}});
+  if (!player) player = new YT.Player('yt', {videoId: d.ytId, playerVars: {start: s, rel: 0, playsinline: 1}, events: {onReady: () => player.setPlaybackRate(+$('speed').value), onError: () => showErr('Dieses Video darf nicht eingebettet abgespielt werden.', digs.find(x => x.id === cur) || d), onStateChange: e => { if (e.data === 1 || e.data === 2 || e.data === 3) $('stuck').hidden = true; $('bPlay').textContent = e.data === 1 ? 'Pause' : 'Play'; }}});
   else { player.loadVideoById({videoId: d.ytId, startSeconds: start ?? toSec(d.start)}); player.setPlaybackRate(+$('speed').value); }
 }
 function showErr(t, d) { $('errText').textContent = t; $('errLink').href = ytWatch(d); $('err').hidden = false; $('idle').hidden = true; }
