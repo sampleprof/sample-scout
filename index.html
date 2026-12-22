@@ -280,7 +280,7 @@ const TAGS = ['Drumless-Kandidat','Trip-Hop-Kandidat','Ruhige Stelle','Melodie',
 const CATS = ['Drumless','Trip-Hop','Interlude','Intro','Outro','Loop','Piano-Chop','Melodie','Akkorde','Textur'];
 const INSTS = ['Stimme','Piano','E-Piano','Sax','Flöte','Trompete','Posaune','Klarinette','Streicher','Vibrafon','Gitarre','Harfe','Orgel','Gesang','Synth','Textur','gemischt','Unsortiert'];
 const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const KIND = {treffer: 'Volltreffer', ueberraschung: 'Überraschung'};
+const KIND = {treffer: 'Volltreffer', volltreffer: 'Volltreffer', ueberraschung: 'Überraschung', spoken: 'Spoken Word'};
 const CLR = {niedrig: 'Clearance entspannt', mittel: 'Clearance mittel', hoch: 'Clearance heikel'};
 const RLAB = {treffer: 'Treffer', vielleicht: 'Vielleicht', nope: 'Nope'};
 const LS = {cfg: 'scout-cfg', cache: 'scout-cache', ui: 'scout-ui'};
@@ -400,7 +400,7 @@ function row(d) {
   const r = it.rating ? `<span class="pill">${RLAB[it.rating]}</span>` : '';
   return `<button type="button" class="item r-${esc(it.rating || 'none')}${cur === d.id ? ' cur' : ''}" data-id="${esc(d.id)}">
     <span><b>${esc(d.title)}</b><span class="mute">${[d.artist, d.year, land(d)].filter(Boolean).map(esc).join(' · ')}</span></span>
-    <span class="pills">${d.score != null ? `<span class="pill" title="Passt-Score">${esc(d.score)} %</span>` : ''}${r}${d.kind === 'ueberraschung' ? '<span class="pill k-ueberraschung">Überr.</span>' : ''}${it.crate ? '<span class="pill hot">★</span>' : ''}</span></button>`;
+    <span class="pills">${d.score != null ? `<span class="pill" title="Passt-Score">${esc(d.score)} %</span>` : ''}${r}${d.kind === 'ueberraschung' ? '<span class="pill k-ueberraschung">Überr.</span>' : ''}${d.kind === 'spoken' ? '<span class="pill">Stimme</span>' : ''}${it.crate ? '<span class="pill hot">★</span>' : ''}</span></button>`;
 }
 function renderDig() {
   const l = digFiltered();
