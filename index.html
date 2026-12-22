@@ -187,7 +187,7 @@ dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
         <button data-f="ueberraschung" aria-pressed="false" type="button">Überraschungen</button>
         <button data-f="bewertet" aria-pressed="false" type="button">Bewertet</button>
       </div>
-      <div class="row" style="margin-bottom:12px"><select id="fInst" aria-label="Instrument" style="flex:1 1 140px"></select><select id="fKey" aria-label="Tonart" style="flex:1 1 140px"></select><label class="mute" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fDl" style="width:auto"> nur drumless</label></div>
+      <div class="row" style="margin-bottom:12px"><select id="fInst" aria-label="Instrument" style="flex:1 1 140px"></select><select id="fKey" aria-label="Tonart" style="flex:1 1 140px"></select><select id="fLand" aria-label="Land" style="flex:1 1 140px"></select><label class="mute" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fDl" style="width:auto"> nur drumless</label></div>
       <div class="list" id="digList"></div>
     </div>
     <div id="vCrate" hidden>
@@ -334,7 +334,9 @@ addEventListener('hashchange', route);
 function sorted() { return digs.slice().sort((a, b) => (b.batch || '').localeCompare(a.batch || '') || (a.order ?? 0) - (b.order ?? 0)); }
 const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const semi = k => NOTES.indexOf(String(k).split(' ')[0]);
+const land = d => String(d.country || '').split(' (')[0];
 function stMatch(d) {
+  if ($('fLand').value && land(d) !== $('fLand').value) return false;
   const inst = $('fInst').value, k = $('fKey').value, dl = $('fDl').checked;
   if (!inst && !k && !dl) return true;
   const st = (d.analyse && d.analyse.stellen) || [];
@@ -355,11 +357,12 @@ function row(d) {
     <span class="pills">${r}${d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : ''}${it.crate ? '<span class="pill mine">Crate</span>' : ''}</span></button>`;
 }
 function fillFilters() {
-  const inst = new Set(), keep = [$('fInst').value, $('fKey').value];
+  const inst = new Set(), keep = [$('fInst').value, $('fKey').value, $('fLand').value];
+  $('fLand').innerHTML = '<option value="">Alle Länder</option>' + [...new Set(digs.map(land).filter(Boolean))].sort().map(x => `<option>${esc(x)}</option>`).join('');
   digs.forEach(d => ((d.analyse && d.analyse.stellen) || []).forEach(x => inst.add(x.instrument)));
   $('fInst').innerHTML = '<option value="">Alle Instrumente</option>' + [...inst].sort().map(x => `<option>${esc(x)}</option>`).join('');
   $('fKey').innerHTML = '<option value="">Alle Tonarten (±2)</option>' + ['Moll', 'Dur'].flatMap(m => NOTES.map(n => `<option>${n} ${m}</option>`)).join('');
-  $('fInst').value = keep[0]; $('fKey').value = keep[1];
+  $('fInst').value = keep[0]; $('fKey').value = keep[1]; $('fLand').value = keep[2];
 }
 function render() {
   fillFilters();
@@ -456,7 +459,7 @@ document.addEventListener('click', e => {
   const vt = e.target.closest('[data-vote]'); if (vt) { const id = vt.closest('[data-src]').dataset.src; const old = state.sourceVotes[id]?.vote; state.sourceVotes[id] = {vote: old === vt.dataset.vote ? null : vt.dataset.vote, updatedAt: now()}; queueSave(); renderSources(); return; }
   const del = e.target.closest('[data-del]'); if (del) { state.seeds[del.dataset.del] = {...state.seeds[del.dataset.del], deleted: true, updatedAt: now()}; queueSave(); render(); return; }
 });
-['fInst','fKey','fDl'].forEach(i => $(i).addEventListener('change', render));
+['fInst','fKey','fLand','fDl'].forEach(i => $(i).addEventListener('change', render));
 $('bCrate').onclick = () => { if (!cur) return; const it = item(cur); setItem(cur, it.crate ? {crate: false} : {crate: true, status: it.status || 'idee'}); };
 $('status').onchange = e => cur && setItem(cur, {status: e.target.value});
 $('note').onchange = e => cur && setItem(cur, {note: e.target.value});
