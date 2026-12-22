@@ -278,7 +278,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const now = () => new Date().toISOString();
 const TAGS = ['Drumless-Kandidat','Trip-Hop-Kandidat','Ruhige Stelle','Melodie','Akkorde','Vibe','Textur/Sound','Drums','Vocals','Bassline','zu bekannt','zu clean','zu busy','zu funkig','Tempo passt nicht'];
 const CATS = ['Drumless','Trip-Hop','Interlude','Intro','Outro','Loop','Piano-Chop','Melodie','Akkorde','Textur'];
-const INSTS = ['Piano','E-Piano','Sax','Flöte','Trompete','Posaune','Klarinette','Streicher','Vibrafon','Gitarre','Harfe','Orgel','Gesang','Synth','Textur','gemischt','Unsortiert'];
+const INSTS = ['Stimme','Piano','E-Piano','Sax','Flöte','Trompete','Posaune','Klarinette','Streicher','Vibrafon','Gitarre','Harfe','Orgel','Gesang','Synth','Textur','gemischt','Unsortiert'];
 const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const KIND = {treffer: 'Volltreffer', ueberraschung: 'Überraschung'};
 const CLR = {niedrig: 'Clearance entspannt', mittel: 'Clearance mittel', hoch: 'Clearance heikel'};
@@ -434,9 +434,9 @@ const projChips = (kind, id, list, compact) => { const sg = vibeSuggest(kind, id
   const chip = ([pid, p]) => `<button type="button" class="chip${sg.has(pid) && !l.includes(pid) ? ' sugg' : ''}" data-proj="${esc(pid)}" data-kind="${kind}" data-oid="${esc(id)}" aria-pressed="${l.includes(pid)}">${esc(p.name)}</button>`;
   if (compact) { const top = pl.filter(([pid]) => l.includes(pid) || sg.has(pid)), rest = pl.filter(x => !top.includes(x)); return top.map(chip).join('') + (rest.length ? `<details class="moreV"><summary class="chip newv">+ Vibe</summary><div class="row" style="margin-top:6px">${rest.map(chip).join('')}<button type="button" class="chip newv" data-newvibe="1" data-kind="${kind}" data-oid="${esc(id)}">+ neu</button></div></details>` : ''); }
   return pl.map(([pid, p]) => `<button type="button" class="chip${sg.has(pid) && !l.includes(pid) ? ' sugg' : ''}" data-proj="${esc(pid)}" data-kind="${kind}" data-oid="${esc(id)}" aria-pressed="${l.includes(pid)}"${sg.has(pid) && !l.includes(pid) ? ' title="Vorschlag aus der Analyse und deinen bisherigen Zuordnungen"' : ''}>${esc(p.name)}</button>`).join('') + `<button type="button" class="chip newv" data-newvibe="1" data-kind="${kind}" data-oid="${esc(id)}">+ neu</button>`; };
-const DEFAULT_VIBES = [['v-pianojazz', 'Piano Jazz'], ['v-triphop', 'Trip-Hop'], ['v-textures', 'Textures'], ['v-soulful', 'Soulful'], ['v-drumless', 'Drumless'], ['v-sax', 'Saxophone'], ['v-flute', 'Flute'], ['v-interlude', 'Interlude Style'], ['v-bass', 'Bassline']];
+const DEFAULT_VIBES = [['v-spoken', 'Spoken Word'], ['v-pianojazz', 'Piano Jazz'], ['v-triphop', 'Trip-Hop'], ['v-textures', 'Textures'], ['v-soulful', 'Soulful'], ['v-drumless', 'Drumless'], ['v-sax', 'Saxophone'], ['v-flute', 'Flute'], ['v-interlude', 'Interlude Style'], ['v-bass', 'Bassline']];
 const CAT2VIBE = {'Drumless': 'v-drumless', 'Trip-Hop': 'v-triphop', 'Textur': 'v-textures', 'Interlude': 'v-interlude'};
-const INST2VIBE = {'Piano': 'v-pianojazz', 'Sax': 'v-sax', 'Flöte': 'v-flute', 'Textur': 'v-textures', 'Bass': 'v-bass'};
+const INST2VIBE = {'Stimme': 'v-spoken', 'Piano': 'v-pianojazz', 'Sax': 'v-sax', 'Flöte': 'v-flute', 'Textur': 'v-textures', 'Bass': 'v-bass'};
 function ensureVibes() {
   const T0 = '2026-12-22T10:00:00Z'; state.projects = state.projects || {};
   for (const [id, name] of DEFAULT_VIBES) if (!state.projects[id]) state.projects[id] = {name, addedAt: T0, updatedAt: T0};
@@ -558,7 +558,7 @@ function select(id, opts = {}) {
 }
 function spotLine(d, x, i) {
   const saved = isSaved(d, x);
-  return `<div><button type="button" class="star" data-save="${i}" title="${saved ? 'Gemerkt' : 'Als Motiv merken'}" aria-label="Stelle merken">${saved ? '★' : '☆'}</button> <span class="${x.drumless ? 'dl' : ''}">${esc(x.instrument)}</span> · <button type="button" class="ts" data-a="${esc(x.von)}" data-b="${esc(x.bis)}">${esc(x.von)}–${esc(x.bis)}</button> · ${esc(x.tonart)}${x.drumless ? ' · drumless' : ' · leise Drums'}</div>`;
+  return `<div><button type="button" class="star" data-save="${i}" title="${saved ? 'Gemerkt' : 'Als Motiv merken'}" aria-label="Stelle merken">${saved ? '★' : '☆'}</button> <span class="${x.drumless ? 'dl' : ''}">${esc(x.instrument)}</span> · <button type="button" class="ts" data-a="${esc(x.a ?? x.von)}" data-b="${esc(x.b ?? x.bis)}">${esc(x.von)}–${esc(x.bis)}</button> · ${x.instrument === 'Stimme' ? (x.frei ? 'frei, ohne Musik' : 'über Musik') + (x.sek ? ' · ' + esc(String(x.sek).replace('.', ',')) + ' s' : '') : esc(x.tonart) + (x.drumless ? ' · drumless' : ' · leise Drums')}</div>`;
 }
 function renderStage() {
   const d = digs.find(x => x.id === cur);
@@ -612,7 +612,7 @@ function rate(r) {
 }
 function saveSpot(i) {
   const d = digs.find(x => x.id === cur); const x = spots(d)[i]; if (!x) return;
-  const a = toSec(x.von), b = toSec(x.bis);
+  const a = x.a ?? toSec(x.von), b = x.b ?? toSec(x.bis);
   const ex = liveChops().find(([, c]) => c.digId === cur && Math.abs(c.a - a) < 1.5);
   if (ex) { state.chops[ex[0]] = {...ex[1], deleted: true, updatedAt: now()}; curChop = null; toast('Motiv entfernt'); }
   else {
