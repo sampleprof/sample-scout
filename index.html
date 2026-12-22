@@ -71,6 +71,7 @@ nav a.on{color:var(--on);border-color:var(--acc)}
   <nav>
     <a href="#dig" id="t-dig">Dig</a>
     <a href="#sammlung" id="t-sammlung">Sammlung</a>
+    <a href="#layer" id="t-layer">Layer</a>
     <a href="#seeds" id="t-seeds">Seeds</a>
     <a href="#quellen" id="t-quellen">Quellen</a>
     <a href="#profil" id="t-profil">Profil</a>
@@ -106,6 +107,14 @@ details.more{border-top:1px solid var(--line);padding-top:8px}
 details.more summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
 details.more[open]{display:grid;gap:10px}
 .keys{font-size:12px;color:var(--mute)}
+.drop{display:grid;gap:4px;border:2px dashed var(--line);border-radius:12px;padding:14px;cursor:pointer;text-align:center}
+.drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.lgroup{font-weight:700;margin:10px 0 2px}
+.lrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.lrow .who{flex:1 1 220px;min-width:0}
+.lrow .who small{display:block;color:var(--mute)}
+.bands{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:13px}
+.bands .bar{height:8px}
 .keys kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit}
 @media(max-width:959px){.panel{max-height:30vh;overflow:auto;padding:8px 12px}.panel .head h2{font-size:17px}.ctrl button{min-width:38px;min-height:36px;padding:0 8px}}
 </style>
@@ -210,6 +219,16 @@ details.more[open]{display:grid;gap:10px}
         <div class="row" id="motFilters"><select id="cInst" aria-label="Instrument"></select><select id="cKey" aria-label="Passend zu Tonart" title="Gleiche Tonart, ±1 Halbton und Paralleltonart"></select><select id="cCat" aria-label="Kategorie" hidden></select><select id="cLand" aria-label="Land"></select></div>
       </div>
       <div class="list" id="colList"></div>
+    </div>
+
+    <!-- LAYER -->
+    <div id="v-layer" hidden>
+      <div class="filters">
+        <label class="drop" id="lDrop"><input type="file" id="lFile" accept="audio/*,.wav,.mp3,.aif,.aiff,.m4a,.flac" hidden><b>Draft laden</b><span class="mute">WAV oder MP3 hier ablegen oder klicken. Die Datei bleibt auf deinem Gerät, nichts wird hochgeladen.</span></label>
+        <div id="lInfo"></div>
+        <div class="row"><select id="lKey" aria-label="Tonart des Drafts"></select><select id="lInst" aria-label="Instrument"></select><label class="mute" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lAll" checked> auch ungemerkte Stellen</label></div>
+      </div>
+      <div class="list" id="lList"></div>
     </div>
 
     <!-- SEEDS -->
@@ -346,11 +365,11 @@ async function load() {
 }
 
 /* ---------- routing ---------- */
-const VIEWS = ['dig', 'sammlung', 'seeds', 'quellen', 'profil'];
+const VIEWS = ['dig', 'sammlung', 'layer', 'seeds', 'quellen', 'profil'];
 function route() {
   const v = (location.hash || '#dig').slice(1), view = VIEWS.includes(v) ? v : 'dig';
   VIEWS.forEach(x => { $('v-' + x).hidden = x !== view; $('t-' + x).className = x === view ? 'on' : ''; });
-  const withPlayer = view === 'dig' || view === 'sammlung';
+  const withPlayer = view === 'dig' || view === 'sammlung' || view === 'layer';
   $('stage').hidden = !withPlayer; $('app').classList.toggle('split', withPlayer);
 }
 addEventListener('hashchange', () => { route(); render(); });
@@ -586,6 +605,79 @@ function saveSpot(i) {
 }
 function playChop(id) { const c = state.chops[id]; if (!c) return; select(c.digId, {chop: id, loop: {a: c.a, b: c.b}}); }
 
+/* ---------- LAYER-FINDER ---------- */
+function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) { const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) { const a = i + k, b = a + len / 2, tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr; re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } } }
+const KS_MAJ = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88], KS_MIN = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+function corr(a, b) { const n = a.length, ma = a.reduce((x, y) => x + y) / n, mb = b.reduce((x, y) => x + y) / n; let s = 0, sa = 0, sb = 0; for (let i = 0; i < n; i++) { s += (a[i] - ma) * (b[i] - mb); sa += (a[i] - ma) ** 2; sb += (b[i] - mb) ** 2; } return s / Math.sqrt(sa * sb || 1); }
+async function analyseDraft(file) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(); const buf = await ctx.decodeAudioData(await file.arrayBuffer()); ctx.close && ctx.close();
+  const sr0 = buf.sampleRate, f = Math.max(1, Math.round(sr0 / 22050)), sr = sr0 / f, maxLen = Math.min(buf.length, Math.floor(sr0 * 90));
+  const ch = [...Array(buf.numberOfChannels)].map((_, i) => buf.getChannelData(i)); const n = Math.floor(maxLen / f), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let v = 0; for (let k = 0; k < f; k++) for (const c of ch) v += c[i * f + k]; y[i] = v / (f * ch.length); }
+  const N = 8192, H = 2048, frames = [], chroma = new Float64Array(12), bass = new Float64Array(12), bands = [0, 0, 0, 0, 0], edges = [120, 300, 1000, 3000, Infinity];
+  const win = new Float64Array(N).map((_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+  for (let s0 = 0; s0 + N <= n; s0 += H) {
+    const re = new Float64Array(N), im = new Float64Array(N); for (let i = 0; i < N; i++) re[i] = y[s0 + i] * win[i]; fft(re, im);
+    const fc = new Float64Array(12);
+    for (let k = 1; k < N / 2; k++) { const hz = k * sr / N, p = re[k] * re[k] + im[k] * im[k]; let b = 0; while (hz >= edges[b]) b++; bands[b] += p;
+      if (hz >= 30 && hz <= 2000) { const pc = ((Math.round(69 + 12 * Math.log2(hz / 440)) % 12) + 12) % 12, mag = Math.sqrt(p); fc[pc] += mag; if (hz <= 160) bass[pc] += mag; } }
+    const nrm = Math.hypot(...fc) || 1; frames.push(fc.map(v => v / nrm)); fc.forEach((v, i) => chroma[i] += v);
+  }
+  const keys = []; for (let i = 0; i < 12; i++) { keys.push([corr([...chroma], KS_MAJ.map((_, j) => KS_MAJ[(j - i + 12) % 12])), NOTES[i] + ' Dur']); keys.push([corr([...chroma], KS_MIN.map((_, j) => KS_MIN[(j - i + 12) % 12])), NOTES[i] + ' Moll']); }
+  keys.sort((a, b) => b[0] - a[0]);
+  // Tempo: Energie-Hüllkurve, Autokorrelation 60–180 BPM
+  const hop = 512, env = []; let prev = 0; for (let i = 0; i + hop <= n; i += hop) { let e = 0; for (let k = 0; k < hop; k++) e += y[i + k] * y[i + k]; e = Math.log(1e-6 + e); env.push(Math.max(0, e - prev)); prev = e; }
+  const fps = sr / hop; let bpm = null, best = -1; for (let b = 60; b <= 180; b += 0.5) { const L = fps * 60 / b, Li = Math.round(L); let s = 0; for (let i = 0; i + Li < env.length; i++) s += env[i] * env[i + Li]; s /= (env.length - Li) || 1; const pref = b >= 70 && b <= 100 ? 1.08 : 1; if (s * pref > best) { best = s * pref; bpm = b; } }
+  // Loop-Länge über Chroma-Wiederholung
+  const ffps = sr / H; let loop = null, lb = -1; for (let L = Math.round(2 * ffps); L < Math.min(frames.length * 0.6, 20 * ffps); L++) { let s = 0; for (let i = 0; i + L < frames.length; i++) for (let j = 0; j < 12; j++) s += frames[i][j] * frames[i + L][j]; s /= (frames.length - L); if (s > lb) { lb = s; loop = L / ffps; } }
+  const tot = bands.reduce((a, b) => a + b) || 1, bassTop = [...bass].map((v, i) => [v, NOTES[i]]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(x => x[1]);
+  return {name: file.name, dauer: Math.round(buf.duration * 10) / 10, keys: keys.filter(([, k], i, arr) => arr.findIndex(([, k2]) => keyRel(k2, k)?.g === 0) === i).slice(0, 3).map(([c, k]) => ({k, c: Math.round(c * 100) / 100})), key: keys[0][1], bpm, loop: loop && Math.round(loop * 10) / 10, bands: bands.map(b => Math.round(b / tot * 1000) / 1000), bass: bassTop};
+}
+function keyRel(k, target) { // Abstand über die Paralleltonart-Dur
+  if (!k || !target) return null; const [n1, m1] = String(k).split(' '), [n2, m2] = String(target).split(' '); let a = NOTES.indexOf(n1), b = NOTES.indexOf(n2); if (a < 0 || b < 0) return null;
+  if (m1 === 'Moll') a = (a + 3) % 12; if (m2 === 'Moll') b = (b + 3) % 12; const d = (b - a + 12) % 12, shift = d > 6 ? d - 12 : d;
+  if (d === 0) return {g: 0, txt: 'passt direkt', shift: 0}; if (d === 5 || d === 7) return {g: 1, txt: 'Nachbartonart', shift}; return {g: Math.abs(shift) <= 2 ? 2 : 3, txt: (shift > 0 ? '+' : '−') + Math.abs(shift) + ' HT pitchen', shift};
+}
+function layerHint(a) {
+  if (!a) return ''; const [lo, lm, mid, hm, hi] = a.bands, low = lo + lm;
+  if (low > 0.6 && hm + hi < 0.1) return 'Dein Draft sitzt fast nur unten (Bass und tiefe Mitten). Frei sind Mitte und Höhen: melodische Lines wie Flöte, Sax, Vibrafon oder Piano in mittlerer Lage, dazu Luft und Textur. Layer bei etwa 200–250 Hz hochpassen.';
+  if (mid + hm > 0.55) return 'Die Mitte ist schon voll. Gut passen eine Bassline unten oder hohe, luftige Texturen. Melodie-Layer eher sparsam und in einer anderen Lage.';
+  if (hi > 0.2) return 'Die Höhen sind besetzt. Gut passen warme Mitten (Piano, Sax, Streicher) und eine Bassline.';
+  return 'Ausgewogenes Frequenzbild. Achte auf unterschiedliche Lagen: ein tiefes und ein hohes Element ergänzen sich besser als zwei in derselben Lage.';
+}
+const LAYER_PREF = {low: ['Flöte', 'Vibrafon', 'Sax', 'Piano', 'Streicher', 'Textur', 'Harfe', 'Gitarre'], mid: ['Textur', 'Streicher', 'Harfe', 'Flöte', 'Vibrafon', 'Piano', 'Sax', 'Gitarre']};
+function renderLayer() {
+  const a = ui.layer || null;
+  { const k = $('lKey').value || ui.layerKey || (a && a.key) || ''; $('lKey').innerHTML = '<option value="">Tonart wählen …</option>' + ['Moll', 'Dur'].flatMap(m => NOTES.map(x => `<option>${x} ${m}</option>`)).join(''); $('lKey').value = k; }
+  { const k = $('lInst').value; $('lInst').innerHTML = '<option value="">Alle Instrumente</option>' + INSTS.filter(x => !['Unsortiert', 'gemischt'].includes(x)).map(x => `<option>${x}</option>`).join(''); $('lInst').value = k; }
+  $('lInfo').innerHTML = a ? `<div class="card" style="display:grid;gap:8px"><div class="row" style="justify-content:space-between"><b>${esc(a.name)}</b><button type="button" id="lClear">Draft entfernen</button></div>
+    <div class="row"><span class="pill">Tonart ca. ${esc(a.key)}</span>${a.bpm ? `<span class="pill">Tempo ca. ${esc(a.bpm)} BPM</span>` : ''}${a.loop ? `<span class="pill">Loop ca. ${esc(a.loop)} s${a.bpm ? ' (' + Math.round(a.loop * a.bpm / 240) + ' Takte)' : ''}</span>` : ''}${a.bass && a.bass.length ? `<span class="pill">Basstöne: ${esc(a.bass.join(', '))}</span>` : ''}</div>
+    <div class="row"><span class="mute">Auch möglich:</span>${a.keys.slice(1).map(x => `<button type="button" class="chip" data-lkey="${esc(x.k)}">${esc(x.k)}</button>`).join('')}<span class="mute">Die Schätzung kann daneben liegen. Am sichersten: kurz einen Ton der Tonart zum Loop spielen und mit dem Auswahlfeld korrigieren.</span></div>
+    <div class="bands">${['unter 120 Hz', '120–300 Hz', '300 Hz–1 kHz', '1–3 kHz', 'über 3 kHz'].map((l, i) => `<span>${l}</span><div class="bar"><i style="width:${Math.round(a.bands[i] * 100)}%;background:var(--deep)"></i></div><span class="mute">${Math.round(a.bands[i] * 100)} %</span>`).join('')}</div>
+    <div>${esc(layerHint(a))}</div></div>` : '';
+  const target = $('lKey').value; if (!target) { $('lList').innerHTML = '<div class="empty"><b>Noch kein Draft</b>Lade einen Draft oder wähl oben eine Tonart, dann zeigt dir die App passende Motive und Stellen aus deiner Sammlung.</div>'; return; }
+  const pref = a && (a.bands[0] + a.bands[1]) > 0.6 ? LAYER_PREF.low : LAYER_PREF.mid, inst = $('lInst').value, rows = [];
+  for (const [id, c] of liveChops()) { const v = chopView([id, c]); const r = keyRel(v.key, target); if (!r || r.g > 2) continue; if (inst && v.inst !== inst) continue; const it = item(v.d.id); if (it.rating === 'nope') continue; rows.push({r, motiv: id, d: v.d, inst: v.inst, key: v.key, a: c.a, b: c.b, rating: it.rating}); }
+  if ($('lAll').checked) for (const d of digs) { const it = item(d.id); if (it.rating === 'nope') continue; for (const x of spots(d)) { if (isSaved(d, x) || x.instrument === 'gemischt') continue; if (inst && x.instrument !== inst) continue; const r = keyRel(x.tonart, target); if (!r || r.g > 2) continue; rows.push({r, d, inst: x.instrument, key: x.tonart, a: toSec(x.von), b: toSec(x.bis), rating: it.rating, dl: x.drumless}); } }
+  const rk = x => (x.motiv ? 0 : 1) * 10 + ({treffer: 0, vielleicht: 1}[x.rating] ?? 2) * 2 + (pref.indexOf(x.inst) < 0 ? 9 : pref.indexOf(x.inst)) / 10;
+  const G = ['Passt direkt', 'Nachbartonart, passt meist ohne Pitchen', 'Mit Pitchen (1–2 Halbtöne)'];
+  $('lList').innerHTML = rows.length ? G.map((g, gi) => { const l = rows.filter(x => x.r.g === gi).sort((x, y) => rk(x) - rk(y)); return l.length ? `<div class="lgroup">${g} <span class="mute">(${l.length})</span></div>` + l.map(x => `<div class="lrow"><span class="pill">${esc(x.inst)}</span><div class="who"><b>${esc(x.d.artist || '')}</b> – ${esc(x.d.title || '')}<small>${esc(x.key)}${x.r.g ? ' · ' + esc(x.r.txt) : ''}${x.motiv ? ' · ★ Motiv' : ''}${x.rating ? ' · ' + esc(x.rating === 'treffer' ? 'Treffer' : 'Vielleicht') : ''}</small></div><button type="button" class="ts" data-lplay="${esc(x.d.id)}" data-a="${x.a}" data-b="${x.b}">${fmtP(x.a)}–${fmtP(x.b)}</button></div>`).join('') : ''; }).join('')
+    : '<div class="empty"><b>Nichts Passendes in deiner Sammlung</b>Probier ein anderes Instrument oder eine Dig-Runde für diese Tonart.</div>';
+}
+async function loadDraft(file) {
+  if (!file) return; $('lInfo').innerHTML = '<div class="card">Analysiere „' + esc(file.name) + '“ …</div>';
+  try { const a = await analyseDraft(file); ui.layer = a; ui.layerKey = a.key; $('lKey').value = a.key; saveUi(); renderLayer(); toast('Draft analysiert: ca. ' + a.key + (a.bpm ? ', ' + a.bpm + ' BPM' : '')); }
+  catch (e) { $('lInfo').innerHTML = '<div class="card">Die Datei ließ sich nicht lesen. WAV oder MP3 funktionieren am sichersten.</div>'; }
+}
+$('lFile').addEventListener('change', e => loadDraft(e.target.files[0]));
+['dragover', 'dragenter'].forEach(t => $('lDrop').addEventListener(t, e => { e.preventDefault(); $('lDrop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => $('lDrop').addEventListener(t, e => { e.preventDefault(); $('lDrop').classList.remove('over'); }));
+$('lDrop').addEventListener('drop', e => loadDraft(e.dataTransfer.files[0]));
+$('lKey').addEventListener('change', () => { ui.layerKey = $('lKey').value; saveUi(); renderLayer(); });
+['lInst', 'lAll'].forEach(i => $(i).addEventListener('change', renderLayer));
+$('lInfo').addEventListener('click', e => { if (e.target.id === 'lClear') { ui.layer = null; saveUi(); renderLayer(); } const k = e.target.closest('[data-lkey]'); if (k) { $('lKey').value = k.dataset.lkey; ui.layerKey = k.dataset.lkey; saveUi(); renderLayer(); } });
+
 /* ---------- render ---------- */
 function render() {
   $('sNew').textContent = digs.filter(d => !item(d.id).rating).length;
@@ -594,6 +686,7 @@ function render() {
   const view = (location.hash || '#dig').slice(1);
   if (view === 'dig' || !VIEWS.includes(view)) { fillDigFilters(); renderDig(); }
   if (view === 'sammlung') renderCollection();
+  if (view === 'layer') renderLayer();
   if (view === 'seeds') renderSeeds();
   if (view === 'quellen') renderSources();
   if (view === 'profil') renderProfil();
@@ -608,6 +701,7 @@ document.addEventListener('click', e => {
   if ((el = T('[data-save]'))) return saveSpot(+el.dataset.save);
   if ((el = T('[data-play]'))) return playChop(el.dataset.play);
   if ((el = T('[data-open]'))) return select(el.dataset.open);
+  if ((el = T('[data-lplay]'))) { const a = +el.dataset.a, b = +el.dataset.b; return select(el.dataset.lplay, {loop: {a, b}}); }
   if ((el = T('.ts[data-a]'))) { if (!player || !player.seekTo) return; const a = toSec(el.dataset.a); if (el.dataset.b) { loop = {a, b: toSec(el.dataset.b), on: true}; loopText(); } player.seekTo(a, true); player.playVideo(); return; }
   if ((el = T('#digSeg [data-f]'))) { ui.filter = el.dataset.f; saveUi(); document.querySelectorAll('#digSeg button').forEach(x => x.setAttribute('aria-pressed', x === el)); return render(); }
   if ((el = T('#colSeg [data-v]'))) { ui.colView = el.dataset.v; saveUi(); return render(); }
