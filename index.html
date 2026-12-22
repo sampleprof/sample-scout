@@ -577,7 +577,7 @@ function renderStage() {
   $('projRow').innerHTML = `<span class="mute">Vibes</span>${projChips('track', d.id, it.projects)}`;
   $('spots').hidden = !st.length; $('spots').innerHTML = st.slice(0, 3).map((x, i) => spotLine(d, x, i)).join('') + (st.length > 3 ? `<div class="mute">+ ${st.length - 3} weitere unter „Mehr“</div>` : '');
   $('spotsAll').hidden = st.length <= 3; $('spotsAll').innerHTML = st.slice(3).map((x, i) => spotLine(d, x, i + 3)).join('');
-  $('nWhy').innerHTML = [d.why ? linkTs(d.why + (/[.!?]$/.test(d.why) ? '' : '.')) : '', d.start ? 'Hör ab ' + linkTs(typeof d.start === 'number' ? fmt(d.start) : d.start) + (d.startNote ? ': ' + linkTs(d.startNote) : '') + '.' : ''].filter(Boolean).join(' ');
+  $('nWhy').innerHTML = (d.via ? `<div class="mute" style="margin-bottom:4px">↳ Gefunden über ${esc(d.via)}</div>` : '') + [d.why ? linkTs(d.why + (/[.!?]$/.test(d.why) ? '' : '.')) : '', d.start ? 'Hör ab ' + linkTs(typeof d.start === 'number' ? fmt(d.start) : d.start) + (d.startNote ? ': ' + linkTs(d.startNote) : '') + '.' : ''].filter(Boolean).join(' ');
   const tags = it.tags || [];
   $('tags').innerHTML = TAGS.map(x => `<button type="button" class="chip" data-t="${esc(x)}" aria-pressed="${tags.includes(x)}">${esc(x)}</button>`).join('');
   if (document.activeElement !== $('note')) $('note').value = it.note || '';
