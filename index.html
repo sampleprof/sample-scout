@@ -90,6 +90,7 @@ nav a.on{color:var(--on);border-color:var(--acc)}
 .screen>div,.screen iframe{position:absolute;inset:0;width:100%;height:100%}
 .idle{display:grid;place-items:center;color:var(--soft);text-align:center;padding:16px}
 .idle b{display:block;font:800 20px Archivo,sans-serif;color:var(--on);margin-bottom:4px}
+.ytlink{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;font-size:14px;white-space:nowrap}
 .stuck{font-size:13px;padding:8px 12px;background:color-mix(in srgb,var(--warn) 22%,var(--card));border-radius:10px;margin-top:8px}
 .err{position:absolute;inset:0;display:grid;place-items:center;background:#06100fee;color:var(--on);text-align:center;padding:16px}
 .err a{display:inline-flex;margin-top:10px;background:var(--acc);color:#fff;border-radius:10px;padding:8px 14px;text-decoration:none;font-weight:600}
@@ -135,6 +136,7 @@ details.more[open]{display:grid;gap:10px}
         <button id="bFwd" type="button" title="+5 s (→)">+5</button>
         <button id="bNext" type="button" title="Nächster (N)">▶︎</button>
         <select id="speed" aria-label="Tempo" title="Abspieltempo"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+        <a id="bYt" class="ytlink" href="https://www.youtube.com" target="_blank" rel="noopener" title="Auf YouTube öffnen, an der aktuellen Stelle">YouTube ↗</a>
         <button id="bA" type="button" title="Loop-Start (A)">A</button>
         <button id="bB" type="button" title="Loop-Ende (B)">B</button>
         <button id="bLoop" type="button" title="Loop an/aus (L)">Loop</button>
@@ -558,6 +560,7 @@ function renderStage() {
   $('panel').hidden = !d; if (!d) return;
   const it = item(d.id), st = spots(d);
   $('nTitle').textContent = d.title || '';
+  $('bYt').href = ytWatch(d);
   $('nMeta').textContent = [d.artist, d.year, d.country, d.genre].filter(Boolean).join(' · ');
   $('nPills').innerHTML = (d.score != null ? `<span class="pill" title="${esc(d.score_grund || '')}">Passt ${esc(d.score)} %</span>` : '') + (d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : '') + (d.clearance ? `<span class="pill c-${esc(d.clearance)}">${esc(CLR[d.clearance] || d.clearance)}</span>` : '');
   document.querySelectorAll('.rate [data-r]').forEach(b => b.setAttribute('aria-pressed', it.rating === b.dataset.r));
@@ -676,6 +679,7 @@ async function loadDraft(file) {
   try { const a = await analyseDraft(file); ui.layer = a; ui.layerKey = a.key; $('lKey').value = a.key; saveUi(); renderLayer(); toast('Draft analysiert: ca. ' + a.key + (a.bpm ? ', ' + a.bpm + ' BPM' : '')); }
   catch (e) { $('lInfo').innerHTML = '<div class="card">Die Datei ließ sich nicht lesen. WAV oder MP3 funktionieren am sichersten.</div>'; }
 }
+$('bYt').addEventListener('click', () => { const d = digs.find(x => x.id === cur); if (!d || !d.ytId) return; let t = 0; try { t = Math.floor(player.getCurrentTime() || 0); } catch (e) {} if (t > 1) $('bYt').href = `https://www.youtube.com/watch?v=${encodeURIComponent(d.ytId)}&t=${t}s`; try { player.pauseVideo(); } catch (e) {} });
 $('lFile').addEventListener('change', e => loadDraft(e.target.files[0]));
 ['dragover', 'dragenter'].forEach(t => $('lDrop').addEventListener(t, e => { e.preventDefault(); $('lDrop').classList.add('over'); }));
 ['dragleave', 'drop'].forEach(t => $('lDrop').addEventListener(t, e => { e.preventDefault(); $('lDrop').classList.remove('over'); }));
