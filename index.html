@@ -69,6 +69,9 @@ header button{background:transparent;color:var(--on);border-color:#3c6c6c}
 .ana b{color:var(--acc)}
 .ts{min-height:28px;padding:0 8px;border-radius:6px;font:inherit;font-size:14px;font-weight:600;color:var(--acc);background:transparent;border:1px solid var(--acc);margin:2px 0}
 .ts:hover{background:var(--acc);color:#fff}
+.star{min-height:32px;min-width:32px;padding:0;border:0;background:transparent;font-size:20px;color:var(--acc);line-height:1;vertical-align:middle}
+.star.on{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:var(--on);padding:10px 18px;border-radius:10px;z-index:9;font-weight:600}
 .keys{font-size:12px;color:var(--mute)}
 .keys kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit}
 
@@ -185,7 +188,7 @@ dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
     <nav>
       <a href="#digs" id="tDigs">Vorschläge</a>
       <a href="#crate" id="tCrate">Crate</a>
-      <a href="#chops" id="tChops">Chops</a>
+      <a href="#chops" id="tChops">Motive</a>
       <a href="#seeds" id="tSeeds">Seeds</a>
       <a href="#quellen" id="tSrc">Quellen</a>
     </nav>
@@ -210,7 +213,7 @@ dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
       <div class="list" id="crateList"></div>
     </div>
     <div id="vChops" hidden>
-      <div class="row" style="margin-bottom:12px"><select id="cCat" aria-label="Kategorie" style="flex:1 1 140px"></select><select id="cInst" aria-label="Instrument" style="flex:1 1 140px"></select><select id="cKey" aria-label="Tonart" style="flex:1 1 140px"></select><select id="cLand" aria-label="Land" style="flex:1 1 140px"></select></div>
+      <div class="row" style="margin-bottom:12px"><select id="cCat" aria-label="Kategorie" style="flex:1 1 140px"></select><select id="cInst" aria-label="Instrument" style="flex:1 1 140px"></select><select id="cKey" aria-label="Passend zu Tonart" title="Zeigt gleiche Tonart, ±1 Halbton und die Paralleltonart" style="flex:1 1 140px"></select><select id="cLand" aria-label="Land" style="flex:1 1 140px"></select></div>
       <div class="list" id="chopList"></div>
     </div>
     <div id="vSeeds" hidden>
@@ -337,6 +340,8 @@ const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + '
 const ytWatch = d => d.ytId ? `https://www.youtube.com/watch?v=${encodeURIComponent(d.ytId)}${toSec(d.start) ? '&t=' + toSec(d.start) + 's' : ''}` : 'https://www.youtube.com/results?search_query=' + encodeURIComponent([d.artist, d.title].filter(Boolean).join(' '));
 const TS = /(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/g;
 const linkTs = t => esc(t).replace(TS, (m, a, b) => `<button type="button" class="ts" data-a="${a}"${b ? ` data-b="${b}"` : ''}>${m}</button>`);
+function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 1600); }
+function keyFits(k, target) { if (!target) return true; if (!k) return false; const [n1, m1] = String(k).split(' '), [n2, m2] = String(target).split(' '); const N = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']; let i1 = N.indexOf(n1), i2 = N.indexOf(n2); if (i1 < 0 || i2 < 0) return false; if (m1 !== m2) i1 = (i1 + (m1 === 'Moll' ? 3 : 9)) % 12; const dlt = Math.min((i1 - i2 + 12) % 12, (i2 - i1 + 12) % 12); return dlt <= 1; }
 const safeUrl = u => typeof u === 'string' && u.startsWith('https://') ? u : null;
 function ytIdFrom(u) { const m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; }
 
@@ -411,11 +416,11 @@ function renderChops() {
   const opt = (sel, label, vals) => { const k = $(sel).value; $(sel).innerHTML = `<option value="">${label}</option>` + [...new Set(vals)].filter(Boolean).sort().map(x => `<option>${esc(x)}</option>`).join(''); $(sel).value = k; };
   opt('cCat', 'Alle Kategorien', all.flatMap(c => c.cats || []));
   opt('cInst', 'Alle Instrumente', all.map(c => c.inst));
-  opt('cKey', 'Alle Tonarten', all.map(c => c.key));
+  { const k = $('cKey').value; $('cKey').innerHTML = '<option value="">Alle Tonarten</option>' + ['Moll','Dur'].flatMap(m => ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].map(n => `<option>${n} ${m}</option>`)).join(''); $('cKey').value = k; }
   opt('cLand', 'Alle Länder', all.map(c => land(c.d)));
-  const l = all.filter(c => (!$('cCat').value || (c.cats || []).includes($('cCat').value)) && (!$('cInst').value || c.inst === $('cInst').value) && (!$('cKey').value || c.key === $('cKey').value) && (!$('cLand').value || land(c.d) === $('cLand').value)).sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || ''));
+  const l = all.filter(c => (!$('cCat').value || (c.cats || []).includes($('cCat').value)) && (!$('cInst').value || c.inst === $('cInst').value) && keyFits(c.key, $('cKey').value) && (!$('cLand').value || land(c.d) === $('cLand').value)).sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || ''));
   $('chopList').innerHTML = l.length ? l.map(c => `<div class="src" data-chop="${esc(c.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(c.d.artist || '')} – ${esc(c.d.title || '')}</h3><button type="button" class="ts" data-play="${esc(c.id)}">${fmt(c.a)}–${fmt(c.b)}</button></div><div class="row">${(c.cats || []).map(x => `<span class="pill mine">${esc(x)}</span>`).join('')}${c.inst ? `<span class="pill">${esc(c.inst)}</span>` : ''}${c.key ? `<span class="pill">${esc(c.key)}</span>` : ''}${land(c.d) ? `<span class="pill">${esc(land(c.d))}</span>` : ''}</div>${c.note ? `<div>${esc(c.note)}</div>` : ''}<div class="row"><button type="button" data-delchop="${esc(c.id)}">Entfernen</button></div></div>`).join('')
-    : `<div class="empty"><b>Noch keine Chops</b>Setz im Player einen Loop und drück „Chop merken“. Hier findest du dann alle Stellen nach Kategorie, Instrument, Tonart und Land.</div>`;
+    : `<div class="empty"><b>Noch keine Motive</b>Tipp: Im Player bei jeder erkannten Stelle auf ☆ klicken, dann ist sie mit Instrument und Tonart gemerkt. Setz im Player einen Loop und drück „Chop merken“. Hier findest du dann alle Stellen nach Kategorie, Instrument, Tonart und Land.</div>`;
 }
 function playChop(id) {
   const c = state.chops[id]; if (!c) return;
@@ -476,7 +481,7 @@ function renderStage() {
   const a = d.analyse;
   $('nAna').hidden = !a;
   const st = (a && a.stellen) || [];
-  if (a) $('nAna').innerHTML = (a.instrumente && Object.keys(a.instrumente).length ? 'Instrumente: ' + Object.entries(a.instrumente).map(([k, v]) => esc(k) + ' ' + Math.round(v * 100) + ' %').join(', ') + '<br>' : '') + (st.length ? st.slice(0, 6).map(x => (x.drumless ? '<b>' : '') + esc(x.instrument) + ' · ' + `<button type="button" class="ts" data-a="${esc(x.von)}" data-b="${esc(x.bis)}">${esc(x.von)}–${esc(x.bis)}</button>` + ' · ' + esc(x.tonart) + (x.drumless ? ' · drumless</b>' : ' · leise Drums')).join('<br>') + '<br>' : '') + 'Analyse: Drums ' + esc(Math.round((a.drum_anteil || 0) * 100)) + ' % · Dichte ' + esc(a.dichte) + '/s · ' + esc(a.tonart || '') + (a.ruhige_stellen && a.ruhige_stellen.length ? ' · Ruhig: ' + a.ruhige_stellen.map(linkTs).join(', ') : '');
+  if (a) $('nAna').innerHTML = (a.instrumente && Object.keys(a.instrumente).length ? 'Instrumente: ' + Object.entries(a.instrumente).map(([k, v]) => esc(k) + ' ' + Math.round(v * 100) + ' %').join(', ') + '<br>' : '') + (st.length ? st.slice(0, 8).map((x, i) => { const saved = Object.values(state.chops || {}).some(c => !c.deleted && c.digId === d.id && c.a === toSec(x.von)); return `<button type="button" class="star${saved ? ' on' : ''}" data-save="${i}" title="${saved ? 'Gemerkt' : 'Als Motiv merken'}" aria-label="Stelle merken">${saved ? '★' : '☆'}</button> ` + (x.drumless ? '<b>' : '') + esc(x.instrument) + ' · ' + `<button type="button" class="ts" data-a="${esc(x.von)}" data-b="${esc(x.bis)}">${esc(x.von)}–${esc(x.bis)}</button>` + ' · ' + esc(x.tonart) + (x.drumless ? ' · drumless</b>' : ' · leise Drums'); }).join('<br>') + '<br>' : '') + 'Analyse: Drums ' + esc(Math.round((a.drum_anteil || 0) * 100)) + ' % · Dichte ' + esc(a.dichte) + '/s · ' + esc(a.tonart || '') + (a.ruhige_stellen && a.ruhige_stellen.length ? ' · Ruhig: ' + a.ruhige_stellen.map(linkTs).join(', ') : '');
   $('ytLink').href = ytWatch(d);
   document.querySelectorAll('.rate [data-r]').forEach(b => b.setAttribute('aria-pressed', it.rating === b.dataset.r));
   $('bCrate').setAttribute('aria-pressed', !!it.crate); $('bCrate').textContent = it.crate ? 'In der Crate' : 'In die Crate';
@@ -495,6 +500,7 @@ function rate(r) { if (!cur) return; const it = item(cur); setItem(cur, {rating:
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
+  const sv = e.target.closest('[data-save]'); if (sv && cur) { const d = digs.find(x => x.id === cur); const x = ((d.analyse && d.analyse.stellen) || [])[+sv.dataset.save]; if (!x) return; const a = toSec(x.von); const ex = Object.entries(state.chops).find(([, c]) => !c.deleted && c.digId === cur && c.a === a); if (ex) { state.chops[ex[0]] = {...ex[1], deleted: true, updatedAt: now()}; toast('Motiv entfernt'); } else { const cats = [x.instrument]; if (x.drumless) cats.push('Drumless'); state.chops['c' + Date.now().toString(36)] = {digId: cur, a, b: toSec(x.bis), cats, instrument: x.instrument, tonart: x.tonart, note: '', addedAt: now(), updatedAt: now()}; toast('Gemerkt: ' + x.instrument + ' · ' + x.tonart); } queueSave(); renderStage(); renderChops(); return; }
   const pc = e.target.closest('[data-play]'); if (pc) { playChop(pc.dataset.play); return; }
   const dc = e.target.closest('[data-delchop]'); if (dc) { state.chops[dc.dataset.delchop] = {...state.chops[dc.dataset.delchop], deleted: true, updatedAt: now()}; queueSave(); renderChops(); return; }
   const cc = e.target.closest('[data-cat]'); if (cc) { const i = chopSel.indexOf(cc.dataset.cat); i < 0 ? chopSel.push(cc.dataset.cat) : chopSel.splice(i, 1); cc.setAttribute('aria-pressed', chopSel.includes(cc.dataset.cat)); return; }
