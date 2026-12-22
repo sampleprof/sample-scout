@@ -154,6 +154,13 @@ dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
         <button id="bJump" type="button">Zur Empfehlung</button>
         <span class="loopinfo" id="loopInfo">Kein Loop gesetzt</span>
       </div>
+      <div class="row"><button id="bChop" type="button" class="prim">Chop merken</button><span class="loopinfo">nimmt den gesetzten Loop, sonst 8 Sekunden ab jetzt</span></div>
+      <div id="chopForm" class="box" hidden style="display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px">
+        <div class="mute" id="chopRange"></div>
+        <div class="row tags" id="chopCats"></div>
+        <input id="chopNote" placeholder="Notiz, z. B. gut für ein Interlude" aria-label="Chop-Notiz" autocomplete="off">
+        <div class="row"><button type="button" class="prim" id="chopSave">Speichern</button><button type="button" id="chopCancel">Abbrechen</button></div>
+      </div>
       <div class="row rate">
         <button class="rt" data-r="treffer" type="button" aria-pressed="false">Treffer</button>
         <button class="rv" data-r="vielleicht" type="button" aria-pressed="false">Vielleicht</button>
@@ -178,6 +185,7 @@ dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
     <nav>
       <a href="#digs" id="tDigs">Vorschläge</a>
       <a href="#crate" id="tCrate">Crate</a>
+      <a href="#chops" id="tChops">Chops</a>
       <a href="#seeds" id="tSeeds">Seeds</a>
       <a href="#quellen" id="tSrc">Quellen</a>
     </nav>
@@ -199,6 +207,10 @@ dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
         <button data-cf="triphop" aria-pressed="false" type="button">Trip-Hop</button>
       </div>
       <div class="list" id="crateList"></div>
+    </div>
+    <div id="vChops" hidden>
+      <div class="row" style="margin-bottom:12px"><select id="cCat" aria-label="Kategorie" style="flex:1 1 140px"></select><select id="cInst" aria-label="Instrument" style="flex:1 1 140px"></select><select id="cKey" aria-label="Tonart" style="flex:1 1 140px"></select><select id="cLand" aria-label="Land" style="flex:1 1 140px"></select></div>
+      <div class="list" id="chopList"></div>
     </div>
     <div id="vSeeds" hidden>
       <form class="box" id="seedForm">
@@ -239,7 +251,9 @@ const LS = {cfg:'scout-cfg', cache:'scout-cache'};
 const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 let cfg = ls.get(LS.cfg) || {};
-let digs = [], sources = [], state = {v:1, items:{}, seeds:{}, sourceVotes:{}};
+let digs = [], sources = [], state = {v:1, items:{}, seeds:{}, sourceVotes:{}, chops:{}};
+const CATS = ['Drumless','Trip-Hop','Interlude','Intro','Outro','Loop','Piano-Chop','Melodie','Akkorde','Textur'];
+let chopSel = [];
 let filter = 'neu', srcFilter = 'alle', crateFilter = 'alle', cur = null;
 const FOLDERS = {drumless: 'Drumless-Kandidat', triphop: 'Trip-Hop-Kandidat'};
 
@@ -269,7 +283,7 @@ function mergeMap(a = {}, b = {}) {
   for (const [k, v] of Object.entries(b)) if (!out[k] || (v.updatedAt || '') > (out[k].updatedAt || '')) out[k] = v;
   return out;
 }
-const merge = (a, b) => ({v:1, items: mergeMap(a?.items, b?.items), seeds: mergeMap(a?.seeds, b?.seeds), sourceVotes: mergeMap(a?.sourceVotes, b?.sourceVotes)});
+const merge = (a, b) => ({v:1, items: mergeMap(a?.items, b?.items), seeds: mergeMap(a?.seeds, b?.seeds), sourceVotes: mergeMap(a?.sourceVotes, b?.sourceVotes), chops: mergeMap(a?.chops, b?.chops)});
 
 /* ---------- sync ---------- */
 let saveTimer = null, saving = false, dirty = false;
@@ -328,7 +342,8 @@ function ytIdFrom(u) { const m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|emb
 /* ---------- routing ---------- */
 function route() {
   const v = (location.hash || '#digs').slice(1);
-  const view = ['digs','crate','seeds','quellen'].includes(v) ? v : 'digs';
+  const view = ['digs','crate','chops','seeds','quellen'].includes(v) ? v : 'digs';
+  $('vChops').hidden = view !== 'chops'; $('tChops').className = view === 'chops' ? 'on' : '';
   $('vDigs').hidden = view !== 'digs'; $('vCrate').hidden = view !== 'crate'; $('vSeeds').hidden = view !== 'seeds'; $('vSrc').hidden = view !== 'quellen';
   $('tDigs').className = view === 'digs' ? 'on' : ''; $('tCrate').className = view === 'crate' ? 'on' : ''; $('tSeeds').className = view === 'seeds' ? 'on' : ''; $('tSrc').className = view === 'quellen' ? 'on' : '';
 }
@@ -382,7 +397,31 @@ function render() {
   $('seedList').innerHTML = seeds.length ? seeds.map(([id, s]) => `<div class="seed" data-seed="${esc(id)}"><div><b>${esc(s.title || 'Seed')}</b><div class="mute">${esc(s.note || '')}</div></div>
       <div class="row">${safeUrl(s.link) ? `<a class="open" href="${esc(s.link)}" target="_blank" rel="noopener">Öffnen</a>` : ''}<button type="button" data-del="${esc(id)}">Entfernen</button></div></div>`).join('')
     : `<div class="empty"><b>Noch keine Seeds</b>Füg YouTube-Links deiner Lieblings-Samples hinzu, oder schick sie Claude im Chat.</div>`;
-  renderSources(); renderStage();
+  renderSources(); renderChops(); renderStage();
+}
+function chopInfo(c) {
+  const d = digs.find(x => x.id === c.digId) || {};
+  const st = ((d.analyse && d.analyse.stellen) || []).find(x => toSec(x.von) <= c.a + 2 && toSec(x.bis) >= c.a - 2);
+  return {d, inst: c.instrument || (st && st.instrument) || '', key: c.tonart || (st && st.tonart) || (d.analyse && d.analyse.tonart) || ''};
+}
+function renderChops() {
+  const all = Object.entries(state.chops || {}).filter(([, c]) => !c.deleted).map(([id, c]) => ({id, ...c, ...chopInfo(c)}));
+  const opt = (sel, label, vals) => { const k = $(sel).value; $(sel).innerHTML = `<option value="">${label}</option>` + [...new Set(vals)].filter(Boolean).sort().map(x => `<option>${esc(x)}</option>`).join(''); $(sel).value = k; };
+  opt('cCat', 'Alle Kategorien', all.flatMap(c => c.cats || []));
+  opt('cInst', 'Alle Instrumente', all.map(c => c.inst));
+  opt('cKey', 'Alle Tonarten', all.map(c => c.key));
+  opt('cLand', 'Alle Länder', all.map(c => land(c.d)));
+  const l = all.filter(c => (!$('cCat').value || (c.cats || []).includes($('cCat').value)) && (!$('cInst').value || c.inst === $('cInst').value) && (!$('cKey').value || c.key === $('cKey').value) && (!$('cLand').value || land(c.d) === $('cLand').value)).sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || ''));
+  $('chopList').innerHTML = l.length ? l.map(c => `<div class="src" data-chop="${esc(c.id)}"><div class="row" style="justify-content:space-between"><h3>${esc(c.d.artist || '')} – ${esc(c.d.title || '')}</h3><button type="button" class="ts" data-play="${esc(c.id)}">${fmt(c.a)}–${fmt(c.b)}</button></div><div class="row">${(c.cats || []).map(x => `<span class="pill mine">${esc(x)}</span>`).join('')}${c.inst ? `<span class="pill">${esc(c.inst)}</span>` : ''}${c.key ? `<span class="pill">${esc(c.key)}</span>` : ''}${land(c.d) ? `<span class="pill">${esc(land(c.d))}</span>` : ''}</div>${c.note ? `<div>${esc(c.note)}</div>` : ''}<div class="row"><button type="button" data-delchop="${esc(c.id)}">Entfernen</button></div></div>`).join('')
+    : `<div class="empty"><b>Noch keine Chops</b>Setz im Player einen Loop und drück „Chop merken“. Hier findest du dann alle Stellen nach Kategorie, Instrument, Tonart und Land.</div>`;
+}
+function playChop(id) {
+  const c = state.chops[id]; if (!c) return;
+  cur = c.digId; renderStage(); location.hash = '#chops';
+  const d = digs.find(x => x.id === c.digId); if (!d) return;
+  loop = {a: c.a, b: c.b, on: true}; loopText();
+  if (player && player.loadVideoById && ytReady) { $('err').hidden = true; $('idle').hidden = true; player.loadVideoById({videoId: d.ytId, startSeconds: c.a}); }
+  else { loadVideo({...d, start: c.a}); }
 }
 function renderSources() {
   const types = [...new Set(sources.map(s => s.type).filter(Boolean))];
@@ -454,6 +493,9 @@ function rate(r) { if (!cur) return; const it = item(cur); setItem(cur, {rating:
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
+  const pc = e.target.closest('[data-play]'); if (pc) { playChop(pc.dataset.play); return; }
+  const dc = e.target.closest('[data-delchop]'); if (dc) { state.chops[dc.dataset.delchop] = {...state.chops[dc.dataset.delchop], deleted: true, updatedAt: now()}; queueSave(); renderChops(); return; }
+  const cc = e.target.closest('[data-cat]'); if (cc) { const i = chopSel.indexOf(cc.dataset.cat); i < 0 ? chopSel.push(cc.dataset.cat) : chopSel.splice(i, 1); cc.setAttribute('aria-pressed', chopSel.includes(cc.dataset.cat)); return; }
   const ts = e.target.closest('.ts'); if (ts) { if (!player || !player.seekTo) return; const a = toSec(ts.dataset.a); if (ts.dataset.b) { loop = {a, b: toSec(ts.dataset.b), on: true}; loopText(); } player.seekTo(a, true); player.playVideo(); return; }
   const it = e.target.closest('.item'); if (it) { select(it.dataset.id); return; }
   const f = e.target.closest('#filters button'); if (f) { filter = f.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === f)); render(); return; }
@@ -465,6 +507,11 @@ document.addEventListener('click', e => {
   const del = e.target.closest('[data-del]'); if (del) { state.seeds[del.dataset.del] = {...state.seeds[del.dataset.del], deleted: true, updatedAt: now()}; queueSave(); render(); return; }
 });
 ['fInst','fKey','fLand','fDl'].forEach(i => $(i).addEventListener('change', render));
+['cCat','cInst','cKey','cLand'].forEach(i => $(i).addEventListener('change', renderChops));
+let chopRange = null;
+$('bChop').onclick = () => { if (!cur || !player || !player.getCurrentTime) return; const a = loop.a != null && loop.b != null ? loop.a : t(), b = loop.a != null && loop.b != null ? loop.b : t() + 8; chopRange = [a, b]; chopSel = []; $('chopRange').textContent = 'Stelle ' + fmt(a) + '–' + fmt(b); $('chopCats').innerHTML = CATS.map(x => `<button type="button" data-cat="${x}" aria-pressed="false">${x}</button>`).join(''); $('chopNote').value = ''; $('chopForm').hidden = false; };
+$('chopCancel').onclick = () => { $('chopForm').hidden = true; };
+$('chopSave').onclick = () => { if (!chopRange || !cur) return; const id = 'c' + Date.now().toString(36); state.chops[id] = {digId: cur, a: Math.round(chopRange[0]), b: Math.round(chopRange[1]), cats: chopSel.slice(), note: $('chopNote').value.trim(), addedAt: now(), updatedAt: now()}; $('chopForm').hidden = true; queueSave(); renderChops(); };
 $('bCrate').onclick = () => { if (!cur) return; const it = item(cur); setItem(cur, it.crate ? {crate: false} : {crate: true, status: it.status || 'idee'}); };
 $('status').onchange = e => cur && setItem(cur, {status: e.target.value});
 $('note').onchange = e => cur && setItem(cur, {note: e.target.value});
@@ -514,6 +561,7 @@ addEventListener('beforeunload', e => { if (dirty || saving) { save(); e.prevent
 /* ---------- boot ---------- */
 const c = ls.get(LS.cache);
 if (c) { digs = c.digs || []; sources = c.sources || []; state = merge(c.state, {}); }
+state.chops = state.chops || {};
 route(); render(); load();
 const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
 }
