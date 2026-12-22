@@ -65,6 +65,8 @@ header button{background:transparent;color:var(--on);border-color:#3c6c6c}
 .tags button[aria-pressed=true]{background:var(--mint);color:#0f3d3e;border-color:var(--mint)}
 .crate[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .why{margin:0}
+.ana{margin:0;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.ana b{color:var(--acc)}
 .keys{font-size:12px;color:var(--mute)}
 .keys kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit}
 
@@ -161,6 +163,7 @@ dialog label{font-size:14px;font-weight:600;display:grid;gap:4px}
         <select id="status"><option value="idee">Idee</option><option value="geflippt">Geflippt</option><option value="fertig">Im fertigen Beat</option></select>
       </label>
       <textarea id="note" placeholder="Notiz: Welche Stelle würdest du chopen? Warum (nicht)?" aria-label="Notiz"></textarea>
+      <p class="ana" id="nAna" hidden></p>
       <p class="mute" id="nClr" style="margin:0"></p>
       <div class="row" style="justify-content:space-between">
         <a class="open" id="ytLink" href="https://www.youtube.com" target="_blank" rel="noopener">Auf YouTube öffnen</a>
@@ -405,6 +408,9 @@ function renderStage() {
   $('nPills').innerHTML = (d.kind ? `<span class="pill k-${esc(d.kind)}">${esc(KIND[d.kind] || d.kind)}</span>` : '') + (d.clearance ? `<span class="pill c-${esc(d.clearance)}">${esc(CLR[d.clearance] || d.clearance)}</span>` : '');
   $('nWhy').textContent = [d.why ? d.why + (/[.!?]$/.test(d.why) ? '' : '.') : '', d.start ? `Hör ab ${typeof d.start === 'number' ? fmt(d.start) : d.start}${d.startNote ? ': ' + d.startNote : ''}.` : ''].filter(Boolean).join(' ');
   $('nClr').textContent = d.clearanceNote || '';
+  const a = d.analyse;
+  $('nAna').hidden = !a;
+  if (a) $('nAna').innerHTML = 'Analyse: Drums ' + esc(Math.round((a.drum_anteil || 0) * 100)) + ' % · Dichte ' + esc(a.dichte) + '/s · ' + esc(a.tonart || '') + (a.drumless_stellen && a.drumless_stellen.length ? ' · <b>Drumless: ' + a.drumless_stellen.map(esc).join(', ') + '</b>' : '') + (a.ruhige_stellen && a.ruhige_stellen.length ? ' · Ruhig: ' + a.ruhige_stellen.map(esc).join(', ') : '');
   $('ytLink').href = ytWatch(d);
   document.querySelectorAll('.rate [data-r]').forEach(b => b.setAttribute('aria-pressed', it.rating === b.dataset.r));
   $('bCrate').setAttribute('aria-pressed', !!it.crate); $('bCrate').textContent = it.crate ? 'In der Crate' : 'In die Crate';
