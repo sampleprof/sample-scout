@@ -652,7 +652,7 @@ async function dcGet(path) {
   const r = await fetch(url); if (!r.ok) throw Object.assign(new Error('Discogs ' + r.status), {status: r.status});
   return (dcCache[path] = await r.json());
 }
-const dcErr = e => e.status === 401 ? 'Discogs lehnt den Token ab. Prüf ihn in den Einstellungen.' : e.status === 429 ? 'Discogs bremst gerade (zu viele Abfragen). In einer Minute nochmal.' : e.status === 0 ? 'Noch kein Discogs-Token. Trag ihn in den Einstellungen ein.' : 'Discogs ist gerade nicht erreichbar.';
+const dcErr = e => e.status === 401 ? 'Discogs lehnt den Token ab. Prüf ihn in den Einstellungen.' : e.status === 429 ? 'Discogs bremst gerade (zu viele Abfragen). In einer Minute nochmal.' : e.status === 0 ? 'Noch kein Discogs-Token. Trag ihn in den Einstellungen ein.' : 'Discogs antwortet nicht. Meist stimmt dann der Token nicht: In den Einstellungen den „Personal access token“ von discogs.com/settings/developers eintragen (nicht Consumer Key oder Secret).';
 const cleanArtist = a => String(a || '').split(/,|&| and | feat\.| with | und /i)[0].replace(/\(.*?\)/g, '').replace(/Trio|Quartet|Quintet|Sextet|Orchestra|Ensemble/gi, '').trim();
 function branchKey(x) { return 'b-' + (x.discogsId || (x.artist + '-' + x.title)).toString().toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60); }
 function branchBtn(x) { const k = branchKey(x), on = state.branches?.[k] && !state.branches[k].deleted; return `<button type="button" class="chip" data-branch='${esc(JSON.stringify(x))}' aria-pressed="${!!on}">${on ? 'gemerkt ✓' : 'Verzweigung merken'}</button>`; }
