@@ -129,6 +129,7 @@ details.more[open]{display:grid;gap:10px}
       <div id="yt"></div>
       <div class="err" id="err" hidden><div><div id="errText"></div><a id="errLink" href="https://www.youtube.com" target="_blank" rel="noopener">Auf YouTube öffnen</a></div></div>
     </div>
+    <div class="stuck" id="pv" hidden style="background:color-mix(in srgb,var(--mint) 30%,var(--card))"></div>
     <div class="stuck" id="stuck" hidden>Startet nicht? Bei Label- und „Topic“-Videos läuft oft erst Werbung, und die startet manchmal erst nach einem Klick <b>direkt ins Video</b>. <a id="stuckLink" href="https://www.youtube.com" target="_blank" rel="noopener">Auf YouTube öffnen</a></div>
     <div class="panel" id="panel" hidden>
       <div class="row ctrl">
@@ -557,6 +558,7 @@ function loopText() {
 function select(id, opts = {}) {
   const d = digs.find(x => x.id === id); if (!d) return;
   if (advT) { clearTimeout(advT); advT = null; advNext = null; }
+  $('pv').hidden = true;
   cur = id; curChop = opts.chop || null;
   loop = opts.loop ? {...opts.loop, on: true} : {a: null, b: null, on: false}; loopText();
   document.querySelectorAll('.item').forEach(e => e.classList.toggle('cur', e.dataset.id === id));
@@ -677,7 +679,7 @@ async function renderDiscogs(force) {
     }
   } catch (e) { box.innerHTML = `<div class="mute">${esc(dcErr(e))}</div>`; }
 }
-function dcRow(x) { return `<div class="lrow"><div class="who"><b>${esc(x.artist || '')}</b> – ${esc(x.title || '')}<small>${esc(x.year || '')}${x.label ? ' · ' + esc(x.label) : ''}</small></div><a class="chip" href="https://www.discogs.com/release/${encodeURIComponent(x.discogsId)}" target="_blank" rel="noopener">Discogs ↗</a><a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent((x.artist || '') + ' ' + (x.title || ''))}" target="_blank" rel="noopener">YouTube ↗</a>${branchBtn(x)}</div>`; }
+function dcRow(x) { return `<div class="lrow" data-row="${esc(x.discogsId)}"><div class="who"><b>${esc(x.artist || '')}</b> – ${esc(x.title || '')}<small>${esc(x.year || '')}${x.label ? ' · ' + esc(x.label) : ''}</small></div><button type="button" class="chip" data-dcplay='${esc(JSON.stringify(x))}'>▶ Anhören</button><a class="chip" href="https://www.discogs.com/release/${encodeURIComponent(x.discogsId)}" target="_blank" rel="noopener">Discogs ↗</a><a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent((x.artist || '') + ' ' + (x.title || ''))}" target="_blank" rel="noopener">YouTube ↗</a>${branchBtn(x)}</div>`; }
 async function dcArtist(id, name) {
   const d = digs.find(x => x.id === cur); $('dcArtist').innerHTML = `<div class="mute">Lade Platten von ${esc(name)} …</div>`;
   try { const r = (await dcGet(`/artists/${id}/releases?per_page=60&sort=year`)).releases || []; const seen = new Set();
@@ -685,6 +687,33 @@ async function dcArtist(id, name) {
     $('dcArtist').innerHTML = `<div class="mute">Weitere Platten mit ${esc(name)}:</div>` + (l.map(x => dcRow({artist: x.artist || name, title: x.title, year: x.year, discogsId: x.main_release || x.id, typ: 'musiker', label: x.label || '', von: d.id, via: `Discogs: ${name}, beteiligt an „${d.title}“`})).join('') || '<div class="mute">Nichts gefunden.</div>');
   } catch (e) { $('dcArtist').innerHTML = `<div class="mute">${esc(dcErr(e))}</div>`; }
 }
+const ytIdOf = u => (String(u).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
+function preview(v, x) {
+  const d = digs.find(z => z.id === cur);
+  window.pvId = v.id; $('bYt').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
+  loadVideo({ytId: v.id, start: 0}, 0);
+  $('pv').hidden = false;
+  $('pv').innerHTML = `▶ <b>Vorhören:</b> ${esc(x.artist || '')} – ${esc(v.title || x.title || '')} <button type="button" class="chip" id="pvBack">Zurück zu „${esc(d ? d.title : 'Track')}“</button>`;
+}
+async function dcPlay(btn) {
+  const x = JSON.parse(btn.dataset.dcplay), row = btn.closest('.lrow');
+  btn.textContent = '… suche Video';
+  try {
+    const rel = await dcGet('/releases/' + x.discogsId);
+    const vids = (rel.videos || []).map(v => ({id: ytIdOf(v.uri), title: v.title})).filter(v => v.id);
+    if (!vids.length) { btn.textContent = 'kein Video'; toast('Bei Discogs ist für diese Platte kein Video hinterlegt. Über „YouTube ↗“ kannst du selbst suchen.'); return; }
+    x.yt = vids.slice(0, 6).map(v => v.id);
+    btn.textContent = '▶ Anhören'; preview(vids[0], x);
+    let box = row.nextElementSibling; if (!box || !box.classList.contains('vids')) { box = document.createElement('div'); box.className = 'row vids'; row.after(box); }
+    box.innerHTML = vids.slice(0, 8).map(v => `<button type="button" class="chip" data-vid="${esc(v.id)}" data-vt="${esc(v.title)}" data-x='${esc(JSON.stringify(x))}'>▶ ${esc(String(v.title).slice(0, 48))}</button>`).join('');
+    const bb = row.querySelector('[data-branch]'); if (bb) bb.dataset.branch = JSON.stringify(x);
+  } catch (e) { btn.textContent = '▶ Anhören'; toast(dcErr(e)); }
+}
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-dcplay]'); if (p) return dcPlay(p);
+  const v = e.target.closest('[data-vid]'); if (v) return preview({id: v.dataset.vid, title: v.dataset.vt}, JSON.parse(v.dataset.x));
+  if (e.target.closest('#pvBack')) { $('pv').hidden = true; const d = digs.find(z => z.id === cur); if (d) loadVideo(d); }
+});
 $('dcBox').addEventListener('toggle', () => { if ($('dcBox').open) renderDiscogs(); });
 $('dc').addEventListener('click', e => {
   const p = e.target.closest('[data-dcpick]'); if (p) { setItem(cur, {discogsId: +p.dataset.dcpick}); $('dc').dataset.for = ''; return renderDiscogs(true); }
@@ -761,7 +790,7 @@ async function loadDraft(file) {
   try { const a = await analyseDraft(file); ui.layer = a; ui.layerKey = a.key; $('lKey').value = a.key; saveUi(); renderLayer(); toast('Draft analysiert: ca. ' + a.key + (a.bpm ? ', ' + a.bpm + ' BPM' : '')); }
   catch (e) { $('lInfo').innerHTML = '<div class="card">Die Datei ließ sich nicht lesen. WAV oder MP3 funktionieren am sichersten.</div>'; }
 }
-$('bYt').addEventListener('click', () => { const d = digs.find(x => x.id === cur); if (!d || !d.ytId) return; let t = 0; try { t = Math.floor(player.getCurrentTime() || 0); } catch (e) {} if (t > 1) $('bYt').href = `https://www.youtube.com/watch?v=${encodeURIComponent(d.ytId)}&t=${t}s`; try { player.pauseVideo(); } catch (e) {} });
+$('bYt').addEventListener('click', () => { const d = !$('pv').hidden && window.pvId ? {ytId: window.pvId} : digs.find(x => x.id === cur); if (!d || !d.ytId) return; let t = 0; try { t = Math.floor(player.getCurrentTime() || 0); } catch (e) {} if (t > 1) $('bYt').href = `https://www.youtube.com/watch?v=${encodeURIComponent(d.ytId)}&t=${t}s`; try { player.pauseVideo(); } catch (e) {} });
 $('lFile').addEventListener('change', e => loadDraft(e.target.files[0]));
 ['dragover', 'dragenter'].forEach(t => $('lDrop').addEventListener(t, e => { e.preventDefault(); $('lDrop').classList.add('over'); }));
 ['dragleave', 'drop'].forEach(t => $('lDrop').addEventListener(t, e => { e.preventDefault(); $('lDrop').classList.remove('over'); }));
