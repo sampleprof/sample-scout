@@ -269,7 +269,7 @@ details.more[open]{display:grid;gap:10px}
     <p class="mute" style="margin:0">Deine Daten liegen in deinem privaten Repository. Der Token bleibt nur in diesem Browser gespeichert.</p>
     <label style="display:grid;gap:4px;font-size:14px;font-weight:600">GitHub-Benutzername<input id="sOwner" autocomplete="off" required></label>
     <label style="display:grid;gap:4px;font-size:14px;font-weight:600">Daten-Repository<input id="sRepo" autocomplete="off" required value="sample-scout-data"></label>
-    <label style="display:grid;gap:4px;font-size:14px;font-weight:600">Token (fine-grained, nur für das Daten-Repo)<input id="sToken" type="password" autocomplete="off"></label>
+    <label style="display:grid;gap:4px;font-size:14px;font-weight:600">GitHub-Token (fine-grained, nur für das Daten-Repo)<input id="sToken" type="password" autocomplete="off"></label>
     <label style="display:grid;gap:4px;font-size:14px;font-weight:600">Discogs-Token (optional, für Label, Credits und Verzweigungen)<input id="sDiscogs" type="password" autocomplete="off"></label>
     <p class="mute" id="setMsg" style="margin:0"></p>
     <div class="row"><button class="prim" type="submit">Verbinden</button><button type="button" id="setCancel">Abbrechen</button><button type="button" id="setForget">Token löschen</button></div>
@@ -884,10 +884,11 @@ $('setForget').onclick = () => { delete cfg.token; delete cfg.discogs; ls.set(LS
 $('setForm').addEventListener('submit', async e => {
   e.preventDefault();
   const next = {owner: $('sOwner').value.trim(), repo: $('sRepo').value.trim(), token: $('sToken').value.trim() || cfg.token, discogs: $('sDiscogs').value.trim() || cfg.discogs};
-  if (!next.token) { $('setMsg').textContent = 'Bitte einen Token eintragen.'; return; }
+  if (next.discogs && next.discogs !== cfg.discogs) { cfg = {...cfg, discogs: next.discogs}; ls.set(LS.cfg, cfg); $('dc').dataset.for = ''; }
+  if (!next.token) { $('setMsg').textContent = 'Discogs-Token gespeichert. Für GitHub fehlt noch ein Token.'; return; }
   const prev = cfg; cfg = next; $('setMsg').textContent = 'Prüfe Verbindung …';
   try { const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, {headers: hdr(), cache: 'no-store'}); if (!r.ok) throw Object.assign(new Error(), {status: r.status}); ls.set(LS.cfg, cfg); $('dlg').close(); load(); }
-  catch (err) { cfg = prev; $('setMsg').textContent = err.status === 404 ? 'Repository nicht gefunden, oder der Token hat keinen Zugriff.' : err.status === 401 ? 'Der Token ist ungültig oder abgelaufen.' : 'GitHub ist nicht erreichbar.'; }
+  catch (err) { cfg = prev; $('setMsg').textContent = err.status === 404 ? 'Repository nicht gefunden, oder der Token hat keinen Zugriff.' : err.status === 401 ? 'Der GitHub-Token ist ungültig oder abgelaufen (der Discogs-Token ist trotzdem gespeichert). Erstell bei GitHub einen neuen Token und trag ihn oben ins GitHub-Feld ein.' : 'GitHub ist nicht erreichbar.'; }
 });
 addEventListener('beforeunload', e => { if (dirty || saving) { save(); e.preventDefault(); } });
 
