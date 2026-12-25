@@ -171,6 +171,10 @@ details.more[open]{display:grid;gap:10px}
         <div class="row" style="justify-content:space-between"><a class="ts" id="ytLink" href="https://www.youtube.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Auf YouTube öffnen</a>
         <span class="keys"><kbd>Leertaste</kbd> Play · <kbd>N</kbd>/<kbd>P</kbd> weiter/zurück · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> bewerten · <kbd>A</kbd>/<kbd>B</kbd>/<kbd>L</kbd> Loop · <kbd>S</kbd> beste Stelle merken</span></div>
       </details>
+      <details class="more" id="dcBox">
+        <summary>Discogs: Label, Credits, verwandte Platten</summary>
+        <div id="dc" style="display:grid;gap:8px;margin-top:8px"></div>
+      </details>
     </div>
   </section>
 
@@ -266,6 +270,7 @@ details.more[open]{display:grid;gap:10px}
     <label style="display:grid;gap:4px;font-size:14px;font-weight:600">GitHub-Benutzername<input id="sOwner" autocomplete="off" required></label>
     <label style="display:grid;gap:4px;font-size:14px;font-weight:600">Daten-Repository<input id="sRepo" autocomplete="off" required value="sample-scout-data"></label>
     <label style="display:grid;gap:4px;font-size:14px;font-weight:600">Token (fine-grained, nur für das Daten-Repo)<input id="sToken" type="password" autocomplete="off"></label>
+    <label style="display:grid;gap:4px;font-size:14px;font-weight:600">Discogs-Token (optional, für Label, Credits und Verzweigungen)<input id="sDiscogs" type="password" autocomplete="off"></label>
     <p class="mute" id="setMsg" style="margin:0"></p>
     <div class="row"><button class="prim" type="submit">Verbinden</button><button type="button" id="setCancel">Abbrechen</button><button type="button" id="setForget">Token löschen</button></div>
   </form>
@@ -331,7 +336,7 @@ async function ghPut(path, data, sha, msg) {
   if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), {status: r.status});
 }
 function mergeMap(a = {}, b = {}) { const out = {...a}; for (const [k, v] of Object.entries(b || {})) if (!out[k] || (v.updatedAt || '') > (out[k].updatedAt || '')) out[k] = v; return out; }
-const merge = (a, b) => ({v: 1, items: mergeMap(a?.items, b?.items), seeds: mergeMap(a?.seeds, b?.seeds), sourceVotes: mergeMap(a?.sourceVotes, b?.sourceVotes), chops: mergeMap(a?.chops, b?.chops), projects: mergeMap(a?.projects, b?.projects)});
+const merge = (a, b) => ({v: 1, items: mergeMap(a?.items, b?.items), seeds: mergeMap(a?.seeds, b?.seeds), sourceVotes: mergeMap(a?.sourceVotes, b?.sourceVotes), chops: mergeMap(a?.chops, b?.chops), projects: mergeMap(a?.projects, b?.projects), branches: mergeMap(a?.branches, b?.branches)});
 
 let saveTimer = null, saving = false, dirty = false;
 const setSync = t => { $('sync').textContent = t; };
@@ -520,6 +525,7 @@ function renderProfil() {
     <div class="card"><h3>Was für dich zählt (Geschmacksmodell)</h3><div class="mute">Grün spricht für einen Treffer, Rot dagegen. Basis: ${esc(m.trainingstracks || 0)} bewertete, analysierte Tracks.</div>${w.map(([k, v]) => `<div><div class="row" style="justify-content:space-between"><span>${esc(k)}</span><span class="mute">${v > 0 ? '+' : ''}${esc(v)}</span></div><div class="bar"><i style="width:${Math.abs(v) / maxW * 100}%;background:${v >= 0 ? 'var(--deep)' : 'var(--acc)'}"></i></div></div>`).join('') || '<div class="mute">Noch kein Modell.</div>'}</div>
     <div class="card"><h3>Deine Motive</h3><div class="row">${cnt(mot.map(x => x.inst)).map(([k, n]) => `<span class="pill">${esc(k)} ${n}</span>`).join('') || '<span class="mute">Noch keine</span>'}</div><div class="row">${cnt(mot.map(x => x.key)).map(([k, n]) => `<span class="pill">${esc(k)} ${n}</span>`).join('')}</div></div>
     ${(() => { const c = {}; Object.values(state.items || {}).forEach(it => (it.reasons || []).forEach(x => c[x] = (c[x] || 0) + 1)); const l = Object.entries(c).sort((a, b) => b[1] - a[1]); return l.length ? `<div class="card"><h3>Deine Gründe bei Vielleicht und Nope</h3><div class="row">${l.map(([k, v]) => `<span class="pill">${esc(k)} · ${v}</span>`).join('')}</div></div>` : ''; })()}
+    ${(() => { const l = Object.entries(state.branches || {}).filter(([, x]) => !x.deleted); return l.length ? `<div class="card"><h3>Gemerkte Verzweigungen (${l.length})</h3><div class="mute">Die nehme ich in die nächste Dig-Runde mit.</div>${l.map(([, x]) => `<div class="lrow"><div class="who"><b>${esc(x.artist || '')}</b> – ${esc(x.title || '')}<small>${esc(x.via || '')}${x.year ? ' · ' + esc(x.year) : ''}</small></div>${branchBtn(x)}</div>`).join('')}</div>` : ''; })()}
     <div class="card"><h3>Mag ich / Mag ich nicht</h3><div class="row">${(profile.positiv || []).map(x => `<span class="pill c-niedrig">${esc(x)}</span>`).join('')}</div><div class="row">${(profile.negativ || []).map(x => `<span class="pill c-hoch">${esc(x)}</span>`).join('')}</div></div>`;
 }
 
@@ -561,6 +567,7 @@ function spotLine(d, x, i) {
   return `<div><button type="button" class="star" data-save="${i}" title="${saved ? 'Gemerkt' : 'Als Motiv merken'}" aria-label="Stelle merken">${saved ? '★' : '☆'}</button> <span class="${x.drumless ? 'dl' : ''}">${esc(x.instrument)}</span> · <button type="button" class="ts" data-a="${esc(x.a ?? x.von)}" data-b="${esc(x.b ?? x.bis)}">${esc(x.von)}–${esc(x.bis)}</button> · ${x.instrument === 'Stimme' ? (x.frei ? 'frei, ohne Musik' : 'über Musik') + (x.sek ? ' · ' + esc(String(x.sek).replace('.', ',')) + ' s' : '') : esc(x.tonart) + (x.drumless ? ' · drumless' : ' · leise Drums')}</div>`;
 }
 function renderStage() {
+  if ($('dcBox').open) renderDiscogs(); else $('dc').dataset.for = '';
   const d = digs.find(x => x.id === cur);
   $('panel').hidden = !d; if (!d) return;
   const it = item(d.id), st = spots(d);
@@ -625,6 +632,69 @@ function saveSpot(i) {
   queueSave(); render();
 }
 function playChop(id) { const c = state.chops[id]; if (!c) return; select(c.digId, {chop: id, loop: {a: c.a, b: c.b}}); }
+
+/* ---------- DISCOGS ---------- */
+const dcCache = {};
+async function dcGet(path) {
+  if (!cfg.discogs) throw Object.assign(new Error('kein Token'), {status: 0});
+  const url = 'https://api.discogs.com' + path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(cfg.discogs);
+  if (dcCache[path]) return dcCache[path];
+  const r = await fetch(url); if (!r.ok) throw Object.assign(new Error('Discogs ' + r.status), {status: r.status});
+  return (dcCache[path] = await r.json());
+}
+const dcErr = e => e.status === 401 ? 'Discogs lehnt den Token ab. Prüf ihn in den Einstellungen.' : e.status === 429 ? 'Discogs bremst gerade (zu viele Abfragen). In einer Minute nochmal.' : e.status === 0 ? 'Noch kein Discogs-Token. Trag ihn in den Einstellungen ein.' : 'Discogs ist gerade nicht erreichbar.';
+const cleanArtist = a => String(a || '').split(/,|&| and | feat\.| with | und /i)[0].replace(/\(.*?\)/g, '').replace(/Trio|Quartet|Quintet|Sextet|Orchestra|Ensemble/gi, '').trim();
+function branchKey(x) { return 'b-' + (x.discogsId || (x.artist + '-' + x.title)).toString().toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60); }
+function branchBtn(x) { const k = branchKey(x), on = state.branches?.[k] && !state.branches[k].deleted; return `<button type="button" class="chip" data-branch='${esc(JSON.stringify(x))}' aria-pressed="${!!on}">${on ? 'gemerkt ✓' : 'Verzweigung merken'}</button>`; }
+const fame = c => { if (!c) return ''; const h = c.have || 0, w = c.want || 0; const t = h < 150 ? 'sehr selten' : h < 600 ? 'selten' : h < 2500 ? 'bekannter' : 'bekannt'; return `<span class="pill" title="Discogs: ${h} haben, ${w} suchen">${t} · ${h} haben / ${w} suchen</span>`; };
+async function renderDiscogs(force) {
+  const d = digs.find(x => x.id === cur), box = $('dc'); if (!d) { box.innerHTML = ''; return; }
+  if (!force && box.dataset.for === d.id) return; box.dataset.for = d.id;
+  if (!cfg.discogs) { box.innerHTML = '<div class="mute">Trag deinen Discogs-Token in den <b>Einstellungen</b> ein. Er bleibt nur in diesem Browser.</div>'; return; }
+  box.innerHTML = '<div class="mute">Suche bei Discogs …</div>';
+  try {
+    const it = item(d.id), pick = it.discogsId;
+    const art = cleanArtist(d.artist), tit = String(d.title || '').replace(/\(.*?\)/g, '').trim();
+    let res = (await dcGet(`/database/search?type=release&per_page=6&artist=${encodeURIComponent(art)}&track=${encodeURIComponent(tit)}`)).results || [];
+    if (!res.length) res = (await dcGet(`/database/search?type=release&per_page=6&q=${encodeURIComponent(art + ' ' + tit)}`)).results || [];
+    if (!res.length && !pick) { box.innerHTML = `<div class="mute">Kein Treffer für „${esc(art)} – ${esc(tit)}“ bei Discogs.</div>`; return; }
+    const rid = pick || res[0].id, rel = await dcGet('/releases/' + rid);
+    if (box.dataset.for !== d.id) return;
+    const lab = (rel.labels || [])[0], yr = rel.year || null;
+    const people = [...new Map([...(rel.extraartists || []), ...(rel.tracklist || []).flatMap(t => t.extraartists || [])].filter(a => a.id).map(a => [a.id, a])).values()].slice(0, 10);
+    const alt = res.filter(r => r.id !== rid).slice(0, 4);
+    box.innerHTML = `<div><b><a href="${esc(rel.uri)}" target="_blank" rel="noopener">${esc((rel.artists || []).map(a => a.name).join(', '))} – ${esc(rel.title)}</a></b> <span class="mute">${esc(yr || '')}${rel.country ? ' · ' + esc(rel.country) : ''}</span></div>
+      <div class="row">${lab ? `<span class="pill">${esc(lab.name)} ${esc(lab.catno || '')}</span>` : ''}${fame(rel.community)}${(rel.styles || rel.genres || []).slice(0, 3).map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>
+      ${alt.length ? `<div class="row"><span class="mute">Falsche Platte? Andere Treffer:</span>${alt.map(r => `<button type="button" class="chip" data-dcpick="${r.id}">${esc(r.title)}${r.year ? ' (' + esc(r.year) + ')' : ''}</button>`).join('')}</div>` : ''}
+      ${people.length ? `<div><div class="mute">Credits (antippen für weitere Platten):</div><div class="row">${people.map(a => `<button type="button" class="chip" data-dcartist="${a.id}" data-name="${esc(a.name)}">${esc(a.name)}${a.role ? ' · ' + esc(a.role) : ''}</button>`).join('')}</div></div>` : ''}
+      <div id="dcArtist"></div>
+      <div id="dcLabel">${lab ? '<div class="mute">Lade weitere Platten des Labels …</div>' : ''}</div>`;
+    if (lab && lab.id) {
+      const lr = (await dcGet(`/labels/${lab.id}/releases?per_page=100&sort=year`)).releases || [];
+      if (box.dataset.for !== d.id) return;
+      const seen = new Set(); const near = lr.filter(r => r.id !== rid && r.title !== rel.title && !seen.has(r.title) && seen.add(r.title)).map(r => ({...r, dy: yr && r.year ? Math.abs(r.year - yr) : 50})).filter(r => !yr || r.dy <= 6).sort((a, b) => a.dy - b.dy).slice(0, 14);
+      $('dcLabel').innerHTML = near.length ? `<div class="mute">Gleiches Label (${esc(lab.name)}), ähnliche Jahre:</div>` + near.map(r => dcRow({artist: r.artist, title: r.title, year: r.year, discogsId: r.id, typ: 'label', label: lab.name, von: d.id, via: `Discogs: gleiches Label (${lab.name}) wie „${d.title}“`})).join('') : '<div class="mute">Keine weiteren Platten des Labels gefunden.</div>';
+    }
+  } catch (e) { box.innerHTML = `<div class="mute">${esc(dcErr(e))}</div>`; }
+}
+function dcRow(x) { return `<div class="lrow"><div class="who"><b>${esc(x.artist || '')}</b> – ${esc(x.title || '')}<small>${esc(x.year || '')}${x.label ? ' · ' + esc(x.label) : ''}</small></div><a class="chip" href="https://www.discogs.com/release/${encodeURIComponent(x.discogsId)}" target="_blank" rel="noopener">Discogs ↗</a><a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent((x.artist || '') + ' ' + (x.title || ''))}" target="_blank" rel="noopener">YouTube ↗</a>${branchBtn(x)}</div>`; }
+async function dcArtist(id, name) {
+  const d = digs.find(x => x.id === cur); $('dcArtist').innerHTML = `<div class="mute">Lade Platten von ${esc(name)} …</div>`;
+  try { const r = (await dcGet(`/artists/${id}/releases?per_page=60&sort=year`)).releases || []; const seen = new Set();
+    const l = r.filter(x => x.title && !seen.has(x.title) && seen.add(x.title) && x.title !== d.title).slice(-16).reverse();
+    $('dcArtist').innerHTML = `<div class="mute">Weitere Platten mit ${esc(name)}:</div>` + (l.map(x => dcRow({artist: x.artist || name, title: x.title, year: x.year, discogsId: x.main_release || x.id, typ: 'musiker', label: x.label || '', von: d.id, via: `Discogs: ${name}, beteiligt an „${d.title}“`})).join('') || '<div class="mute">Nichts gefunden.</div>');
+  } catch (e) { $('dcArtist').innerHTML = `<div class="mute">${esc(dcErr(e))}</div>`; }
+}
+$('dcBox').addEventListener('toggle', () => { if ($('dcBox').open) renderDiscogs(); });
+$('dc').addEventListener('click', e => {
+  const p = e.target.closest('[data-dcpick]'); if (p) { setItem(cur, {discogsId: +p.dataset.dcpick}); $('dc').dataset.for = ''; return renderDiscogs(true); }
+  const a = e.target.closest('[data-dcartist]'); if (a) return dcArtist(a.dataset.dcartist, a.dataset.name);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-branch]'); if (b) { const x = JSON.parse(b.dataset.branch), k = branchKey(x), on = state.branches?.[k] && !state.branches[k].deleted; state.branches = state.branches || {};
+    state.branches[k] = on ? {...state.branches[k], deleted: true, updatedAt: now()} : {...x, addedAt: now(), updatedAt: now()}; queueSave();
+    b.setAttribute('aria-pressed', String(!on)); b.textContent = on ? 'Verzweigung merken' : 'gemerkt ✓'; toast(on ? 'Verzweigung entfernt' : 'Verzweigung gemerkt: kommt in die nächste Dig-Runde'); }
+});
 
 /* ---------- LAYER-FINDER ---------- */
 function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
@@ -808,12 +878,12 @@ $('seedForm').addEventListener('submit', e => {
   queueSave(); e.target.reset(); render();
 });
 $('reload').onclick = load;
-$('openSet').onclick = () => { $('sOwner').value = cfg.owner || ''; $('sRepo').value = cfg.repo || 'sample-scout-data'; $('sToken').value = ''; $('sToken').placeholder = cfg.token ? 'Gespeichert. Leer lassen, um ihn zu behalten.' : ''; $('setMsg').textContent = ''; $('dlg').showModal(); };
+$('openSet').onclick = () => { $('sOwner').value = cfg.owner || ''; $('sRepo').value = cfg.repo || 'sample-scout-data'; $('sToken').value = ''; $('sToken').placeholder = cfg.token ? 'Gespeichert. Leer lassen, um ihn zu behalten.' : ''; $('sDiscogs').value = ''; $('sDiscogs').placeholder = cfg.discogs ? 'Gespeichert. Leer lassen, um ihn zu behalten.' : 'Aus Discogs → Settings → Developers'; $('setMsg').textContent = ''; $('dlg').showModal(); };
 $('setCancel').onclick = () => $('dlg').close();
-$('setForget').onclick = () => { delete cfg.token; ls.set(LS.cfg, cfg); $('setMsg').textContent = 'Token aus diesem Browser gelöscht.'; setSync('Nicht verbunden'); };
+$('setForget').onclick = () => { delete cfg.token; delete cfg.discogs; ls.set(LS.cfg, cfg); $('setMsg').textContent = 'GitHub- und Discogs-Token aus diesem Browser gelöscht.'; setSync('Nicht verbunden'); };
 $('setForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const next = {owner: $('sOwner').value.trim(), repo: $('sRepo').value.trim(), token: $('sToken').value.trim() || cfg.token};
+  const next = {owner: $('sOwner').value.trim(), repo: $('sRepo').value.trim(), token: $('sToken').value.trim() || cfg.token, discogs: $('sDiscogs').value.trim() || cfg.discogs};
   if (!next.token) { $('setMsg').textContent = 'Bitte einen Token eintragen.'; return; }
   const prev = cfg; cfg = next; $('setMsg').textContent = 'Prüfe Verbindung …';
   try { const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, {headers: hdr(), cache: 'no-store'}); if (!r.ok) throw Object.assign(new Error(), {status: r.status}); ls.set(LS.cfg, cfg); $('dlg').close(); load(); }
