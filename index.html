@@ -682,12 +682,12 @@ async function renderDiscogs(force) {
     if (lab && lab.id) {
       const lr = (await dcGet(`/labels/${lab.id}/releases?per_page=100&sort=year`)).releases || [];
       if (box.dataset.for !== d.id) return;
-      const seen = new Set(); const near = lr.filter(r => r.id !== rid && r.title !== rel.title && !seen.has(r.title) && seen.add(r.title)).map(r => ({...r, dy: yr && r.year ? Math.abs(r.year - yr) : 50})).filter(r => !yr || r.dy <= 6).sort((a, b) => a.dy - b.dy).slice(0, 14);
+      const seen = new Set(); const near = lr.filter(r => r.id !== rid && r.title !== rel.title && !seen.has(r.title) && seen.add(r.title)).map(r => ({...r, dy: yr && r.year ? Math.abs(r.year - yr) : 50})).filter(r => !yr || r.dy <= 8).sort((a, b) => a.dy - b.dy).slice(0, 24);
       await playableRows(near.map(r => ({artist: r.artist, title: r.title, year: r.year, discogsId: r.id, typ: 'label', label: lab.name, von: d.id, via: `Discogs: gleiches Label (${lab.name}) wie „${d.title}“`})), 'dcLabel', `Gleiches Label (${lab.name}), ähnliche Jahre`, d.id);
     }
   } catch (e) { box.innerHTML = `<div class="mute">${esc(dcErr(e))}</div>`; }
 }
-function dcRow(x) { return `<div class="lrow" data-row="${esc(x.discogsId)}"><div class="who"><b>${esc(x.artist || '')}</b> – ${esc(x.title || '')}<small>${esc(x.year || '')}${x.label ? ' · ' + esc(x.label) : ''}</small></div><button type="button" class="chip" data-dcplay='${esc(JSON.stringify(x))}'>▶ Anhören</button><a class="chip" href="https://www.discogs.com/release/${encodeURIComponent(x.discogsId)}" target="_blank" rel="noopener">Discogs ↗</a><a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent((x.artist || '') + ' ' + (x.title || ''))}" target="_blank" rel="noopener">YouTube ↗</a>${branchBtn(x)}</div>`; }
+function dcRow(x) { return `<div class="lrow" data-row="${esc(x.discogsId)}"><div class="who"><b>${esc(x.artist || '')}</b> – ${esc(x.title || '')}<small>${esc(x.year || '')}${x.label ? ' · ' + esc(x.label) : ''}${x.styles && x.styles.length ? ' · ' + esc(x.styles.join(', ')) : ''}${x.fit ? ' — ' + esc(x.fit) : ''}</small></div><button type="button" class="chip" data-dcplay='${esc(JSON.stringify(x))}'>▶ Anhören</button><a class="chip" href="https://www.discogs.com/release/${encodeURIComponent(x.discogsId)}" target="_blank" rel="noopener">Discogs ↗</a><a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent((x.artist || '') + ' ' + (x.title || ''))}" target="_blank" rel="noopener">YouTube ↗</a>${branchBtn(x)}</div>`; }
 async function dcArtist(id, name) {
   const d = digs.find(x => x.id === cur); $('dcArtist').innerHTML = `<div class="mute">Lade Platten von ${esc(name)} …</div>`;
   try { const r = (await dcGet(`/artists/${id}/releases?per_page=60&sort=year`)).releases || []; const seen = new Set();
@@ -702,10 +702,26 @@ async function ytOk(id) {
   try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); return (ytOkCache[id] = r.ok); }
   catch (e) { return (ytOkCache[id] = null); }   // Prüfung nicht möglich: nicht ausschließen
 }
+const DC_BAD = /disco|funk|soul|pop|rock|schlager|synth|house|techno|electro|beat|hip hop|reggae|latin|children|comedy|marching|brass band|fusion|jazz-funk|jazz-rock|euro|dance|boogie|rhythm & blues|country|folk rock|chanson|vocal|novelty|swing|dixieland|ragtime|big band/i;
+const DC_GOOD = /library|score|soundtrack|ambient|modern classical|contemporary jazz|cool jazz|modal|ballad|chamber|impressionist|spiritual|minimal|post bop|piano|easy listening|lounge|experimental|neo-classical|cinematic/i;
+function dcFit(rel) {
+  const st = [...(rel.styles || []), ...(rel.genres || [])], why = []; let sc = 0;
+  const bad = st.filter(x => DC_BAD.test(x)), good = st.filter(x => DC_GOOD.test(x) && !DC_BAD.test(x));
+  if (good.length) { sc += 2; why.push(good.slice(0, 2).join(', ')); }
+  if (bad.length) { sc -= 3; why.push('eher nicht: ' + bad.slice(0, 2).join(', ')); }
+  if (rel.year && rel.year < 1990) sc += 1; if (rel.year && rel.year >= 2000) { sc -= 2; why.push('zu neu'); }
+  const learned = {}; Object.entries(state.branches || {}).forEach(([k, b]) => { const r = item('br-' + k.replace(/^b-/, '')).rating; const v = r === 'treffer' ? 1 : r === 'nope' ? -1 : 0; if (v) (b.styles || []).forEach(x => learned[x] = (learned[x] || 0) + v); });
+  const ls_ = st.reduce((a, x) => a + (learned[x] || 0), 0); if (ls_) { sc += Math.max(-3, Math.min(3, ls_)); why.push(ls_ > 0 ? 'ähnlich wie deine Treffer' : 'ähnlich wie deine Nopes'); }
+  const h = rel.community?.have || 0; if (h > 2500) { sc -= 1; why.push('bekannt'); } else if (h && h < 300) sc += 1;
+  return {sc, why: why.join(' · '), styles: st.slice(0, 3)};
+}
 async function playableRows(list, target, head, forId) {
   const el = $(target); if (!list.length) { el.innerHTML = `<div class="mute">${esc(head)}: nichts gefunden.</div>`; return; }
-  let done = 0, ok = 0; const rows = [];
-  const paint = fin => { if ($('dc').dataset.for !== forId) return; el.innerHTML = `<div class="mute">${esc(head)}${fin ? ` · ${ok} von ${list.length} mit funktionierendem Video` : ` · prüfe Videos … ${done}/${list.length}`}</div>` + rows.join('') + (fin && !ok ? '<div class="mute">Keine dieser Platten hat ein abspielbares Video bei Discogs.</div>' : ''); };
+  let done = 0, ok = 0; const rows = [], weak = [];
+  const paint = fin => { if ($('dc').dataset.for !== forId) return; rows.sort((a, b) => b.sc - a.sc);
+    el.innerHTML = `<div class="mute">${esc(head)}${fin ? ` · ${rows.length} passend, ${weak.length} eher nicht (von ${ok} mit funktionierendem Video)` : ` · prüfe Videos und Stil … ${done}/${list.length}`}</div>` + rows.map(r => r.html).join('')
+      + (weak.length ? `<details class="moreV2"><summary class="mute" style="cursor:pointer">Eher nicht dein Stil (${weak.length}) anzeigen</summary>${weak.map(r => r.html).join('')}</details>` : '')
+      + (fin && !ok ? '<div class="mute">Keine dieser Platten hat ein abspielbares Video bei Discogs.</div>' : ''); };
   paint(false);
   for (const x of list) {
     if ($('dc').dataset.for !== forId) return;
@@ -713,7 +729,7 @@ async function playableRows(list, target, head, forId) {
       const rel = await dcGet('/releases/' + x.discogsId);
       const ids = [...new Set((rel.videos || []).map(v => ytIdOf(v.uri)).filter(Boolean))].slice(0, 4), good = [];
       for (const id of ids) { const r = await ytOk(id); if (r !== false) good.push(id); }
-      if (good.length) { ok++; rows.push(dcRow({...x, yt: good})); }
+      if (good.length) { ok++; const f = dcFit(rel); const x2 = {...x, yt: good, year: x.year || rel.year, styles: f.styles, fit: f.why}; (f.sc >= 0 ? rows : weak).push({sc: f.sc, html: dcRow(x2)}); }
     } catch (e) { if (e.status === 429) { await new Promise(r => setTimeout(r, 15000)); } }
     done++; paint(false);
   }
