@@ -342,7 +342,15 @@ const merge = (a, b) => ({v: 1, items: mergeMap(a?.items, b?.items), seeds: merg
 let saveTimer = null, saving = false, dirty = false;
 const setSync = t => { $('sync').textContent = t; };
 const banner = t => { $('banner').hidden = !t; $('bannerText').textContent = t || ''; };
-const cache = () => ls.set(LS.cache, {digs, sources, profile, state});
+const cache = () => ls.set(LS.cache, {digs: digs.filter(d => !d.virtual), sources, profile, state});
+// Gemerkte Discogs-Verzweigungen erscheinen als eigene Runde im Dig-Tab, damit du sie wie jeden Track bewerten kannst
+function syncBranchDigs() {
+  digs = digs.filter(d => !d.virtual); const real = new Set(digs.map(d => d.id));
+  Object.entries(state.branches || {}).filter(([, x]) => !x.deleted && x.yt && x.yt.length).sort((a, b) => String(a[1].addedAt).localeCompare(String(b[1].addedAt))).forEach(([k, x], i) => {
+    const id = 'br-' + k.replace(/^b-/, ''); if (real.has(id)) return;
+    digs.push({id, virtual: true, title: x.title, artist: x.artist, year: x.year, country: '', genre: 'Discogs-Verzweigung', kind: 'ueberraschung', ytId: x.yt[0], ytAlt: x.yt, why: 'Noch nicht analysiert. Bewerte nach Gehör; nach der nächsten Analyse kommen Stellen und Tonart dazu.', via: x.via, start: 0, batch: '2099-12-31 Deine Discogs-Verzweigungen (noch nicht analysiert)', order: i, addedAt: x.addedAt, branchKey: k});
+  });
+}
 function queueSave() { dirty = true; cache(); setSync('Ungespeichert …'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 1200); }
 async function save() {
   if (!cfg.token) { setSync('Nur lokal gespeichert'); return; }
@@ -368,7 +376,7 @@ async function load() {
     const [d, s, st, p] = await Promise.all([ghGet('digs.json'), ghGet('sources.json'), ghGet('state.json'), ghGet('profile.json')]);
     digs = Array.isArray(d.data) ? d.data : []; sources = Array.isArray(s.data) ? s.data : []; profile = p.data || {};
     const before = JSON.stringify(merge(st.data, {}));
-    state = merge(st.data, state); ensureVibes();
+    state = merge(st.data, state); ensureVibes(); syncBranchDigs();
     cache(); render(); banner(''); setSync('Aktuell');
     if (dirty || before !== JSON.stringify(state)) queueSave();
   } catch (e) {
@@ -675,7 +683,7 @@ async function renderDiscogs(force) {
       const lr = (await dcGet(`/labels/${lab.id}/releases?per_page=100&sort=year`)).releases || [];
       if (box.dataset.for !== d.id) return;
       const seen = new Set(); const near = lr.filter(r => r.id !== rid && r.title !== rel.title && !seen.has(r.title) && seen.add(r.title)).map(r => ({...r, dy: yr && r.year ? Math.abs(r.year - yr) : 50})).filter(r => !yr || r.dy <= 6).sort((a, b) => a.dy - b.dy).slice(0, 14);
-      $('dcLabel').innerHTML = near.length ? `<div class="mute">Gleiches Label (${esc(lab.name)}), ähnliche Jahre:</div>` + near.map(r => dcRow({artist: r.artist, title: r.title, year: r.year, discogsId: r.id, typ: 'label', label: lab.name, von: d.id, via: `Discogs: gleiches Label (${lab.name}) wie „${d.title}“`})).join('') : '<div class="mute">Keine weiteren Platten des Labels gefunden.</div>';
+      await playableRows(near.map(r => ({artist: r.artist, title: r.title, year: r.year, discogsId: r.id, typ: 'label', label: lab.name, von: d.id, via: `Discogs: gleiches Label (${lab.name}) wie „${d.title}“`})), 'dcLabel', `Gleiches Label (${lab.name}), ähnliche Jahre`, d.id);
     }
   } catch (e) { box.innerHTML = `<div class="mute">${esc(dcErr(e))}</div>`; }
 }
@@ -684,8 +692,32 @@ async function dcArtist(id, name) {
   const d = digs.find(x => x.id === cur); $('dcArtist').innerHTML = `<div class="mute">Lade Platten von ${esc(name)} …</div>`;
   try { const r = (await dcGet(`/artists/${id}/releases?per_page=60&sort=year`)).releases || []; const seen = new Set();
     const l = r.filter(x => x.title && !seen.has(x.title) && seen.add(x.title) && x.title !== d.title).slice(-16).reverse();
-    $('dcArtist').innerHTML = `<div class="mute">Weitere Platten mit ${esc(name)}:</div>` + (l.map(x => dcRow({artist: x.artist || name, title: x.title, year: x.year, discogsId: x.main_release || x.id, typ: 'musiker', label: x.label || '', von: d.id, via: `Discogs: ${name}, beteiligt an „${d.title}“`})).join('') || '<div class="mute">Nichts gefunden.</div>');
+    await playableRows(l.map(x => ({artist: x.artist || name, title: x.title, year: x.year, discogsId: x.main_release || x.id, typ: 'musiker', label: x.label || '', von: d.id, via: `Discogs: ${name}, beteiligt an „${d.title}“`})), 'dcArtist', `Weitere Platten mit ${name}`, d.id);
   } catch (e) { $('dcArtist').innerHTML = `<div class="mute">${esc(dcErr(e))}</div>`; }
+}
+// Nur Verzweigungen zeigen, deren Video wirklich abspielbar ist
+const ytOkCache = {};
+async function ytOk(id) {
+  if (id in ytOkCache) return ytOkCache[id];
+  try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); return (ytOkCache[id] = r.ok); }
+  catch (e) { return (ytOkCache[id] = null); }   // Prüfung nicht möglich: nicht ausschließen
+}
+async function playableRows(list, target, head, forId) {
+  const el = $(target); if (!list.length) { el.innerHTML = `<div class="mute">${esc(head)}: nichts gefunden.</div>`; return; }
+  let done = 0, ok = 0; const rows = [];
+  const paint = fin => { if ($('dc').dataset.for !== forId) return; el.innerHTML = `<div class="mute">${esc(head)}${fin ? ` · ${ok} von ${list.length} mit funktionierendem Video` : ` · prüfe Videos … ${done}/${list.length}`}</div>` + rows.join('') + (fin && !ok ? '<div class="mute">Keine dieser Platten hat ein abspielbares Video bei Discogs.</div>' : ''); };
+  paint(false);
+  for (const x of list) {
+    if ($('dc').dataset.for !== forId) return;
+    try {
+      const rel = await dcGet('/releases/' + x.discogsId);
+      const ids = [...new Set((rel.videos || []).map(v => ytIdOf(v.uri)).filter(Boolean))].slice(0, 4), good = [];
+      for (const id of ids) { const r = await ytOk(id); if (r !== false) good.push(id); }
+      if (good.length) { ok++; rows.push(dcRow({...x, yt: good})); }
+    } catch (e) { if (e.status === 429) { await new Promise(r => setTimeout(r, 15000)); } }
+    done++; paint(false);
+  }
+  paint(true);
 }
 const ytIdOf = u => (String(u).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
 function preview(v, x) {
@@ -693,14 +725,16 @@ function preview(v, x) {
   window.pvId = v.id; $('bYt').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
   loadVideo({ytId: v.id, start: 0}, 0);
   $('pv').hidden = false;
-  $('pv').innerHTML = `▶ <b>Vorhören:</b> ${esc(x.artist || '')} – ${esc(v.title || x.title || '')} <button type="button" class="chip" id="pvBack">Zurück zu „${esc(d ? d.title : 'Track')}“</button>`;
+  window.pvX = {...x, yt: [...new Set([v.id, ...(x.yt || [])])]};
+  $('pv').innerHTML = `▶ <b>Vorhören:</b> ${esc(x.artist || '')} – ${esc(v.title || x.title || '')} <button type="button" class="chip" id="pvRate">Übernehmen und bewerten</button> <button type="button" class="chip" id="pvBack">Zurück zu „${esc(d ? d.title : 'Track')}“</button>`;
 }
 async function dcPlay(btn) {
   const x = JSON.parse(btn.dataset.dcplay), row = btn.closest('.lrow');
   btn.textContent = '… suche Video';
   try {
     const rel = await dcGet('/releases/' + x.discogsId);
-    const vids = (rel.videos || []).map(v => ({id: ytIdOf(v.uri), title: v.title})).filter(v => v.id);
+    let vids = (rel.videos || []).map(v => ({id: ytIdOf(v.uri), title: v.title})).filter(v => v.id);
+    if (x.yt && x.yt.length) vids = vids.filter(v => x.yt.includes(v.id));
     if (!vids.length) { btn.textContent = 'kein Video'; toast('Bei Discogs ist für diese Platte kein Video hinterlegt. Über „YouTube ↗“ kannst du selbst suchen.'); return; }
     x.yt = vids.slice(0, 6).map(v => v.id);
     btn.textContent = '▶ Anhören'; preview(vids[0], x);
@@ -712,6 +746,9 @@ async function dcPlay(btn) {
 document.addEventListener('click', e => {
   const p = e.target.closest('[data-dcplay]'); if (p) return dcPlay(p);
   const v = e.target.closest('[data-vid]'); if (v) return preview({id: v.dataset.vid, title: v.dataset.vt}, JSON.parse(v.dataset.x));
+  if (e.target.closest('#pvRate')) { const x = window.pvX; if (!x) return; const k = branchKey(x); state.branches = state.branches || {};
+    state.branches[k] = {...(state.branches[k] || {}), ...x, deleted: false, addedAt: state.branches[k]?.addedAt || now(), updatedAt: now()}; queueSave(); syncBranchDigs();
+    const id = 'br-' + k.replace(/^b-/, ''); $('pv').hidden = true; render(); select(id); toast('Übernommen: oben bewerten, Notiz und Vibes wie bei jedem Track'); return; }
   if (e.target.closest('#pvBack')) { $('pv').hidden = true; const d = digs.find(z => z.id === cur); if (d) loadVideo(d); }
 });
 $('dcBox').addEventListener('toggle', () => { if ($('dcBox').open) renderDiscogs(); });
@@ -722,7 +759,7 @@ $('dc').addEventListener('click', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-branch]'); if (b) { const x = JSON.parse(b.dataset.branch), k = branchKey(x), on = state.branches?.[k] && !state.branches[k].deleted; state.branches = state.branches || {};
     state.branches[k] = on ? {...state.branches[k], deleted: true, updatedAt: now()} : {...x, addedAt: now(), updatedAt: now()}; queueSave();
-    b.setAttribute('aria-pressed', String(!on)); b.textContent = on ? 'Verzweigung merken' : 'gemerkt ✓'; toast(on ? 'Verzweigung entfernt' : 'Verzweigung gemerkt: kommt in die nächste Dig-Runde'); }
+    b.setAttribute('aria-pressed', String(!on)); b.textContent = on ? 'Verzweigung merken' : 'gemerkt ✓'; syncBranchDigs(); render(); toast(on ? 'Verzweigung entfernt' : 'Verzweigung gemerkt: steht jetzt im Dig-Tab unter „Deine Discogs-Verzweigungen“ zum Bewerten'); }
 });
 
 /* ---------- LAYER-FINDER ---------- */
@@ -923,7 +960,7 @@ addEventListener('beforeunload', e => { if (dirty || saving) { save(); e.prevent
 
 /* ---------- boot ---------- */
 const c0 = ls.get(LS.cache);
-if (c0) { digs = c0.digs || []; sources = c0.sources || []; profile = c0.profile || {}; state = merge(c0.state, {}); }
+if (c0) { digs = c0.digs || []; sources = c0.sources || []; profile = c0.profile || {}; state = merge(c0.state, {}); syncBranchDigs(); }
 document.querySelectorAll('#digSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === ui.filter));
 route(); render(); load();
 const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
