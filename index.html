@@ -93,6 +93,7 @@ nav a.on{color:var(--on);border-color:var(--acc)}
 .ytlink{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;font-size:14px;white-space:nowrap}
 .why{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:6px 8px}
 .why .chip[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#3a2700}
+#bRandom{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
 .stuck{font-size:13px;padding:8px 12px;background:color-mix(in srgb,var(--warn) 22%,var(--card));border-radius:10px;margin-top:8px}
 .err{position:absolute;inset:0;display:grid;place-items:center;background:#06100fee;color:var(--on);text-align:center;padding:16px}
 .err a{display:inline-flex;margin-top:10px;background:var(--acc);color:#fff;border-radius:10px;padding:8px 14px;text-decoration:none;font-weight:600}
@@ -209,6 +210,7 @@ details.more[open]{display:grid;gap:10px}
     <!-- DIG -->
     <div id="v-dig">
       <div class="filters">
+        <div class="row"><button type="button" class="primary" id="bRandom" title="Spielt einen zufälligen Track aus dem Pool deiner Kanäle, ohne Analyse">🎲 Zufall</button><span class="mute" id="randomInfo"></span></div>
         <div class="row seg" id="digSeg">
           <button type="button" data-f="neu" aria-pressed="true">Neu</button>
           <button type="button" data-f="best" aria-pressed="false">Beste zuerst</button>
@@ -295,7 +297,7 @@ const ls = {get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch {
 let cfg = ls.get(LS.cfg) || {};
 const ui = Object.assign({filter: 'neu', colView: 'motive', proj: '', autoNext: false, srcFilter: 'alle'}, ls.get(LS.ui) || {});
 const saveUi = () => ls.set(LS.ui, ui);
-let digs = [], sources = [], profile = {}, state = {v: 1, items: {}, seeds: {}, sourceVotes: {}, chops: {}, projects: {}};
+let pool = null, digs = [], sources = [], profile = {}, state = {v: 1, items: {}, seeds: {}, sourceVotes: {}, chops: {}, projects: {}};
 let cur = null, curChop = null;
 
 /* ---------- helpers ---------- */
@@ -337,7 +339,7 @@ async function ghPut(path, data, sha, msg) {
   if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), {status: r.status});
 }
 function mergeMap(a = {}, b = {}) { const out = {...a}; for (const [k, v] of Object.entries(b || {})) if (!out[k] || (v.updatedAt || '') > (out[k].updatedAt || '')) out[k] = v; return out; }
-const merge = (a, b) => ({v: 1, items: mergeMap(a?.items, b?.items), seeds: mergeMap(a?.seeds, b?.seeds), sourceVotes: mergeMap(a?.sourceVotes, b?.sourceVotes), chops: mergeMap(a?.chops, b?.chops), projects: mergeMap(a?.projects, b?.projects), branches: mergeMap(a?.branches, b?.branches)});
+const merge = (a, b) => ({v: 1, items: mergeMap(a?.items, b?.items), seeds: mergeMap(a?.seeds, b?.seeds), sourceVotes: mergeMap(a?.sourceVotes, b?.sourceVotes), chops: mergeMap(a?.chops, b?.chops), projects: mergeMap(a?.projects, b?.projects), branches: mergeMap(a?.branches, b?.branches), randoms: mergeMap(a?.randoms, b?.randoms)});
 
 let saveTimer = null, saving = false, dirty = false;
 const setSync = t => { $('sync').textContent = t; };
@@ -346,6 +348,11 @@ const cache = () => ls.set(LS.cache, {digs: digs.filter(d => !d.virtual), source
 // Gemerkte Discogs-Verzweigungen erscheinen als eigene Runde im Dig-Tab, damit du sie wie jeden Track bewerten kannst
 function syncBranchDigs() {
   digs = digs.filter(d => !d.virtual); const real = new Set(digs.map(d => d.id));
+  Object.entries(state.randoms || {}).filter(([, x]) => !x.deleted).sort((a, b) => String(a[1].addedAt).localeCompare(String(b[1].addedAt))).forEach(([k, x], i) => {
+    const id = 'zf-' + x.yt; if (real.has(id)) return;
+    const parts = String(x.title).split(/\s+[-–—\/]\s+/);
+    digs.push({id, virtual: true, title: parts.length > 1 ? parts.slice(1).join(' – ') : x.title, artist: parts.length > 1 ? parts[0] : (x.kanal || ''), year: '', country: '', genre: 'Zufallsfund', kind: 'ueberraschung', ytId: x.yt, why: 'Zufallsfund aus deinem Kanal-Pool (' + (x.kanal || '') + '). Noch nicht analysiert: bewerte nach Gehör.', via: 'Zufall: Kanal ' + (x.kanal || ''), start: 0, batch: '2099-12-30 Zufallsfunde', order: i, addedAt: x.addedAt});
+  });
   Object.entries(state.branches || {}).filter(([, x]) => !x.deleted && x.yt && x.yt.length).sort((a, b) => String(a[1].addedAt).localeCompare(String(b[1].addedAt))).forEach(([k, x], i) => {
     const id = 'br-' + k.replace(/^b-/, ''); if (real.has(id)) return;
     digs.push({id, virtual: true, title: x.title, artist: x.artist, year: x.year, country: '', genre: 'Discogs-Verzweigung', kind: 'ueberraschung', ytId: x.yt[0], ytAlt: x.yt, why: 'Noch nicht analysiert. Bewerte nach Gehör; nach der nächsten Analyse kommen Stellen und Tonart dazu.', via: x.via, start: 0, batch: '2099-12-31 Deine Discogs-Verzweigungen (noch nicht analysiert)', order: i, addedAt: x.addedAt, branchKey: k});
@@ -373,7 +380,8 @@ async function load() {
   if (!cfg.token) { setSync('Nicht verbunden'); banner('Noch nicht mit GitHub verbunden. Öffne die Einstellungen.'); return; }
   setSync('Lädt …');
   try {
-    const [d, s, st, p] = await Promise.all([ghGet('digs.json'), ghGet('sources.json'), ghGet('state.json'), ghGet('profile.json')]);
+    const [d, s, st, p, pl] = await Promise.all([ghGet('digs.json'), ghGet('sources.json'), ghGet('state.json'), ghGet('profile.json'), ghGet('pool.json').catch(() => ({data: null}))]);
+    pool = pl.data;
     digs = Array.isArray(d.data) ? d.data : []; sources = Array.isArray(s.data) ? s.data : []; profile = p.data || {};
     const before = JSON.stringify(merge(st.data, {}));
     state = merge(st.data, state); ensureVibes(); syncBranchDigs();
@@ -564,6 +572,7 @@ function loopText() {
   $('bUpd').hidden = !(c && c.digId === cur && loop.a != null && loop.b != null && (Math.abs(c.a - loop.a) > 0.01 || Math.abs(c.b - loop.b) > 0.01));
 }
 function select(id, opts = {}) {
+  if (id === '__random') return randomPick();
   const d = digs.find(x => x.id === id); if (!d) return;
   if (advT) { clearTimeout(advT); advT = null; advNext = null; }
   $('pv').hidden = true;
@@ -621,7 +630,7 @@ let advT = null, advNext = null;
 function scheduleAdvance(ms) { clearTimeout(advT); advT = setTimeout(() => { advT = null; const n = advNext; advNext = null; if (n) select(n.id); }, ms); }
 function rate(r) {
   if (!cur) return; const was = item(cur).rating, id = cur;
-  const next = (location.hash || '#dig') === '#dig' && ui.autoNext && was !== r ? (() => { const v = navList(), i = v.findIndex(d => d.id === id); return v[i + 1] || v[i - 1]; })() : null;
+  const next = (location.hash || '#dig') === '#dig' && ui.autoNext && was !== r ? (id.startsWith('zf-') ? {id: '__random'} : (() => { const v = navList(), i = v.findIndex(d => d.id === id); return v[i + 1] || v[i - 1]; })()) : null;
   clearTimeout(advT); advT = null; advNext = next;
   if (next && (r === 'vielleicht' || r === 'nope')) { advT = -1; setItem(id, {rating: was === r ? null : r}); scheduleAdvance(3500); return; }
   setItem(id, {rating: was === r ? null : r, ...(was === r || r === 'treffer' ? {reasons: []} : {})});
@@ -735,6 +744,17 @@ async function playableRows(list, target, head, forId) {
   }
   paint(true);
 }
+function randomPick() {
+  if (!pool || !pool.items || !pool.items.length) { toast('Der Zufalls-Pool ist noch leer. Claude legt ihn als pool.json im Daten-Repo an.'); return; }
+  const known = new Set([...digs.map(d => d.ytId), ...Object.values(state.randoms || {}).map(x => x.yt)]);
+  const cand = pool.items.filter(x => !known.has(x.id)); if (!cand.length) { toast('Alle Tracks im Pool sind schon durch. Claude kann den Pool erweitern.'); return; }
+  const w = cand.map(x => x.g ? 3 : 1), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, i = 0; while ((r -= w[i]) > 0) i++;
+  const x = cand[i]; state.randoms = state.randoms || {};
+  state.randoms['r-' + x.id] = {yt: x.id, title: x.t, kanal: decodeURIComponent((pool.kanaele || [])[x.c] || '').replace('@', ''), addedAt: now(), updatedAt: now()};
+  queueSave(); syncBranchDigs(); render(); select('zf-' + x.id);
+  $('randomInfo').textContent = `${cand.length - 1} weitere im Pool`;
+}
+$('bRandom').addEventListener('click', randomPick);
 const ytIdOf = u => (String(u).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1];
 function preview(v, x) {
   const d = digs.find(z => z.id === cur);
